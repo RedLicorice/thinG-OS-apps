@@ -25,17 +25,17 @@
 #include "tfn/uikit.h"
 #include "tfdraw/tfdraw.h"
 
-#define ORBS     7
-#define TAU      6.2831853f
-#define PREFIX   "ORB-"
-#define WORLD    120.0f  // DEMO: the side of the field (m)
-#define PICK_M   2.5f    // DEMO: the distance of a pick up (m)
-#define WALK_MS  9.0f    // DEMO: the top walk speed (m/s)
-#define FOUND_M  0.8f    // LIVE: an orb this near for FOUND_T ms is found
-#define FOUND_T  1200
-#define LOST_MS  6000    // LIVE: an orb that is not heard for this time is off the radar
-#define RSSI_1M  -59.0f  // LIVE: the signal of a beacon at 1 m (dBm) and the path loss exponent
-#define PATH_N   2.4f
+#define ORBS    7
+#define TAU     6.2831853f
+#define PREFIX  "ORB-"
+#define WORLD   120.0f  // DEMO: the side of the field (m)
+#define PICK_M  2.5f    // DEMO: the distance of a pick up (m)
+#define WALK_MS 9.0f    // DEMO: the top walk speed (m/s)
+#define FOUND_M 0.8f    // LIVE: an orb this near for FOUND_T ms is found
+#define FOUND_T 1200
+#define LOST_MS 6000    // LIVE: an orb that is not heard for this time is off the radar
+#define RSSI_1M -59.0f  // LIVE: the signal of a beacon at 1 m (dBm) and the path loss exponent
+#define PATH_N  2.4f
 
 // the colours
 #define C_BG    rgb(3, 16, 18)
@@ -450,8 +450,8 @@ static void render(int64_t now)
     }
     tfd_text_c(&KF_LABEL, (int)x0, (int)(y0 - R + 30), "N", C_TEXT, 30);
     tfd_text_c(&KF_NAME, (int)x0, (int)(y0 - R * 0.70f), "ORB RADAR", C_TEXT, (int)R);
-    tfd_text_c(&KF_LABEL, (int)x0, (int)(y0 - R * 0.70f) + 22, s_mode == M_LIVE ? "LIVE" : "DEMO  -  TILT TO WALK", C_DIM,
-               (int)R);
+    tfd_text_c(&KF_LABEL, (int)x0, (int)(y0 - R * 0.70f) + 22, s_mode == M_LIVE ? "LIVE" : "DEMO  -  TILT TO WALK",
+               C_DIM, (int)R);
     const int b = nearest();
     const char *msg = NULL;
     if (s_toast[0] && now - s_toast_t < 1800) {
