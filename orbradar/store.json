@@ -1,5 +1,5 @@
 {
  "orbradar": {
-  "en": "A real treasure hunt. Hide up to 7 small Bluetooth beacons named ORB-1 to ORB-7 (an ESP32-C3 or a phone app), then find them: the radar shows how far each orb is and beeps faster as you get close. DEMO mode hides 7 virtual orbs in a field: tilt the board to walk."
+  "en": "Find hidden Bluetooth orbs, or item trackers. LIVE: hide beacons named ORB-1 to ORB-7; the radar beeps faster as you get close. DEMO: 7 virtual orbs, tilt to walk. TRACKERS: AirTag, Tile, SmartTag and Google tags near you, placed on a radar that turns with you. Is one hidden on you or your car?"
  }
 }
