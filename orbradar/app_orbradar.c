@@ -3,8 +3,12 @@
 // hears as a ring at its distance (from the signal: the direction is not known, walk where the ring gets smaller) and
 // beeps faster as the nearest orb comes closer. An orb counts as found when the board is next to it.
 // DEMO: 7 orbs in a field of 120 m, with their direction on a sweep radar; tilt the board to walk.
+// TRACKERS: the item trackers nearby (AirTag, Tile, SmartTag, the Google network) with their distance and, after a
+// short walk, their place, on a radar that turns as the walker turns; a check for a tracker hidden on a person or in
+// a car (orb_trkui.c, orb_trk.c).
 //
-// The settings panel: MODE (LIVE / DEMO), SOUND, NEW HUNT. A tap on the radar changes the range (15, 30, 60 m).
+// The settings panel: MODE (LIVE / DEMO / TRACKERS), SOUND, NEW HUNT. A tap on the radar changes the range (15, 30,
+// 60 m; TRACKERS: 5, 10, 20 m).
 // The beacons: apps/orbradar/README.md.
 #include <math.h>
 #include <stdio.h>
@@ -24,6 +28,7 @@
 #include "tfn/sysui.h"
 #include "tfn/uikit.h"
 #include "tfdraw/tfdraw.h"
+#include "orb_trk.h"
 
 #define ORBS    7
 #define TAU     6.2831853f
@@ -48,6 +53,8 @@
 enum {
     M_LIVE,
     M_DEMO,
+    M_TRACK,
+    M_N
 };
 static const float RANGES[] = {15, 30, 60};
 
@@ -156,10 +163,10 @@ enum {
     PI_SOUND,
     PI_NEW,
 };
-static const char *const MODE_VALS[] = {"LIVE", "LIVE", "DEMO", "DEMO"};
+static const char *const MODE_VALS[] = {"LIVE", "LIVE", "DEMO", "DEMO", "TRACKERS", "TRACKERS"};
 static const char *const SOUND_VALS[] = {"ON", "ON", "OFF", "OFF"};
 static const pitem_t ITEMS[] = {
-        {PI_PICK, PI_MODE, 2, 0, {"MODE", "MODE"}, MODE_VALS, NULL},
+        {PI_PICK, PI_MODE, M_N, 0, {"MODE", "MODE"}, MODE_VALS, NULL},
         {PI_PICK, PI_SOUND, 2, 0, {"SOUND", "SOUND"}, SOUND_VALS, NULL},
         {PI_ACT2, PI_NEW, 0, 0, {"NEW HUNT", "NEW HUNT"}, NULL, NULL},
 };
@@ -187,12 +194,21 @@ static void resume(void)
         imu_set_level();  // (the walk takes the zero of the hand again)
     }
 }
-static const pitems_t PANEL = {ITEMS, 3, NULL, item_get, item_set, NULL, resume};
+static bool item_shown(int id)
+{
+    return id != PI_NEW || s_mode != M_TRACK;  // (no hunt in TRACKERS)
+}
+static const pitems_t PANEL = {ITEMS, 3, item_shown, item_get, item_set, NULL, resume};
 
 // ---------------------------------------------------------------- the mode
 static void start_mode(void)
 {
     memset(s_orb, 0, sizeof s_orb);
+    if (s_mode == M_TRACK) {
+        s_scan_ok = trk_start();
+        return;
+    }
+    trk_stop();
     if (s_mode == M_LIVE) {
         const uint32_t m = store_get("orbradar_got", 0);
         for (int i = 0; i < ORBS; i++) {
@@ -212,7 +228,8 @@ static void enter(int64_t now)
     s_beep_t = s_toast_t = 0;
     s_toast[0] = 0;
     s_seed = (uint32_t)esp_timer_get_time() | 1;
-    s_mode = store_get("orbradar_mode", M_DEMO) == M_LIVE ? M_LIVE : M_DEMO;
+    s_mode = (int)store_get("orbradar_mode", M_DEMO);
+    s_mode = s_mode >= 0 && s_mode < M_N ? s_mode : M_DEMO;
     s_sound = store_get("orbradar_snd", 1) != 0;
     s_range = (int)(store_get("orbradar_rng", 1) % 3);
     s_bg = NULL;
@@ -223,7 +240,8 @@ static void enter(int64_t now)
 
 static void leave(void)
 {
-    ble_scan_stop();
+    ble_scan_stop();  // (first: the end of the raw reports then does not start the scan again in its active mode)
+    trk_stop();
     heap_caps_free(s_bg);  // (the system frees it too: no use of it after the close)
     s_bg = NULL;
 }
@@ -313,6 +331,13 @@ static void update(int64_t now)
 {
     const float dt = fminf((float)(now - s_last) / 1000.0f, 0.05f);
     s_last = s_now = now;
+    if (s_mode == M_TRACK) {
+        if (trk_update() && s_sound) {  // (a short alert for a new tracker that is away from its owner)
+            haptic_pulse(80, 200);
+            sfx_tone(1400, 900, 140, W_SINE, 150);
+        }
+        return;
+    }
     if (s_mode == M_LIVE) {
         update_live();
     } else {
@@ -377,6 +402,10 @@ static void blip(float x, float y, int n, int a, float r)
 
 static void render(int64_t now)
 {
+    if (s_mode == M_TRACK) {
+        trk_render(s_range);
+        return;
+    }
     if (!s_bg || s_bg_w != gfx_w || s_bg_h != gfx_h) {
         heap_caps_free(s_bg);
         s_bg = heap_caps_malloc((size_t)gfx_w * gfx_h * 2, MALLOC_CAP_SPIRAM);
@@ -430,10 +459,7 @@ static void render(int64_t now)
             }
             const float rr = fminf(o->est / range * R, R - 12);
             const int a = (int)(150 + 90 * fsin(t * 4 + i));
-            for (int k = 0; k < 24; k++) {
-                const float a0 = k * TAU / 24;
-                tfd_arc(x0, y0, rr, 2.0f, a0, a0 + TAU / 48, C_ORB, a);
-            }
+            orb_dash_ring(x0, y0, rr, 24, C_ORB, a);
             const float ang = i * TAU / ORBS;  // (no direction: a fixed place on the ring for each orb)
             blip(x0 + fsin(ang) * rr, y0 - fcos(ang) * rr, i + 1, 255, 9);
         }
