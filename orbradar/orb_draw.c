@@ -18,6 +18,7 @@
 #include "tfn/uikit.h"
 #include "tfdraw/tfdraw.h"
 #include "orb_ble.h"
+#include "orb_lbl.h"
 #include "orb_rad.h"
 
 #define TAU     6.2831853f
@@ -59,14 +60,19 @@ static float radius(void)
 {
     return (float)(gfx_w < gfx_h ? gfx_w : gfx_h) / 2 - 6;
 }
-// LIST: the band of the rows (y), between the title and the status
+// the base line of the first line of the status at the bottom (the details of the chosen source)
+static float status_y(void)
+{
+    return y0c() + radius() * 0.62f;
+}
+// LIST: the band of the rows (y), between the title and the status (the status keeps its place: no row text in it)
 static float list_top(void)
 {
     return y0c() - radius() * 0.70f + 48;
 }
 static float list_bot(void)
 {
-    return y0c() + radius() * 0.52f;
+    return status_y() - KF_NAME.asc - 6;
 }
 
 uint16_t draw_lcol(int layer)
@@ -385,33 +391,64 @@ static bool place(const ot_tag_t *t, float scale, float R, float *x, float *y)
     return t->dist * scale < R - 14;
 }
 
-// the labels of the radar: a label that would cover another one (or the user) is not drawn
-#define LBOX_N (LABELS + 4)
-typedef struct {
-    float x0, y0, x1, y1;
-} box_t;
-static bool box_free(const box_t *b, const box_t *all, int n)
+// the label of a blip (text and distance, cut to fit) at the box b (orb_lbl.c placed it)
+static void radar_label(const char *txt, const ol_box_t *b)
 {
-    for (int k = 0; k < n; k++) {
-        if (b->x0 < all[k].x1 && all[k].x0 < b->x1 && b->y0 < all[k].y1 && all[k].y0 < b->y1) {
-            return false;
-        }
-    }
-    return true;
+    tfd_text_l(&KF_LABEL, (int)b->x0, (int)b->y1 - 4, txt, C_TEXT, (int)(b->x1 - b->x0) + 1);
 }
 
-static void radar_label(const ot_tag_t *t, float x, float y, float R, box_t *boxes, int *nb)
+static void label_text(const ot_tag_t *t, float R, char *out, int n, float *w)
 {
-    const kfont_t *f = &KF_LABEL;
-    char l[OT_NAME + 12], b[OT_NAME + 12], nm[OT_NAME];
+    char l[OT_NAME + 12], cut[OT_NAME + 12], nm[OT_NAME];
     label(t, nm, sizeof nm);
     snprintf(l, sizeof l, "%s %.1fm", nm, (double)t->dist);
-    const char *s = tfd_fit(f, l, (int)(R * 0.6f), b, sizeof b);
-    const float w = (float)ui_text_w(f, s), base = y + (y > y0c() + R * 0.25f ? -16 : 26);
-    const box_t bx = {x - w / 2 - 3, base - 14, x + w / 2 + 3, base + 4};  // (in the lower part: above the blip)
-    if (*nb < LBOX_N && box_free(&bx, boxes, *nb)) {
-        boxes[(*nb)++] = bx;
-        tfd_text_c(f, (int)x, (int)base, s, C_TEXT, (int)(w + 2));
+    snprintf(out, (size_t)n, "%s", tfd_fit(&KF_LABEL, l, (int)(R * 0.6f), cut, sizeof cut));
+    *w = (float)ui_text_w(&KF_LABEL, out);
+}
+
+// the obstacles of the labels: the user, the title, the status, the ranges, each blip (with its ring when it is the
+// chosen source or a tracker away from its owner)
+static void label_obstacles(ol_set_t *ls, float R, const int *ord, const float *bx, const float *by, const float *br,
+                            int n, int sel)
+{
+    const float x0 = x0c(), y0 = y0c();
+    ol_init(ls, x0, y0, R - 6);
+    ol_busy(ls, (ol_box_t){x0 - 16, y0 - 16, x0 + 16, y0 + 16});
+    ol_busy(ls, (ol_box_t){x0 - 80, y0 - R * 0.70f - 18, x0 + 80, y0 - R * 0.70f + 38});
+    ol_busy(ls, (ol_box_t){x0 - R * 0.75f, y0 + R * 0.62f - 18, x0 + R * 0.75f, y0 + R * 0.62f + 42});
+    for (int i = 1; i <= 3; i++) {
+        const float d = R * i / 4 * 0.7071f;
+        ol_busy(ls, (ol_box_t){x0 + d + 2, y0 - d - 19, x0 + d + 40, y0 - d});
+    }
+    for (int k = 0; k < n; k++) {
+        const float r = br[k] + (ord[k] == sel || orb_w.t[ord[k]].away ? 10 : 0);
+        ol_busy(ls, (ol_box_t){bx[k] - r, by[k] - r, bx[k] + r, by[k] + r});
+    }
+}
+
+// the places of the blips in the order: a blip that is only a ring (its distance, no direction) moves along its ring
+// off the blips before it (a step of 24 px, at most 12 tries)
+static void blip_places(const int *ord, int n, float scale, float R, float *bx, float *by, float *br, bool *in)
+{
+    const float x0 = x0c(), y0 = y0c();
+    for (int k = 0; k < n; k++) {
+        const ot_tag_t *t = &orb_w.t[ord[k]];
+        in[k] = place(t, scale, R, &bx[k], &by[k]);
+        br[k] = in[k] ? 10 : 7;
+        const float rr = hypotf(bx[k] - x0, by[k] - y0), a0 = atan2f(bx[k] - x0, y0 - by[k]);
+        for (int j = 1; !t->fix && rr > 4 && j <= 12; j++) {
+            bool clear = true;
+            for (int i = 0; i < k && clear; i++) {
+                const float m = br[i] + br[k] + 2;
+                clear = (bx[i] - bx[k]) * (bx[i] - bx[k]) + (by[i] - by[k]) * (by[i] - by[k]) >= m * m;
+            }
+            if (clear) {
+                break;
+            }
+            const float an = a0 + (j & 1 ? 1 : -1) * ((j + 1) / 2) * 24 / rr;  // (+1, -1, +2, -2 ... steps)
+            bx[k] = x0 + fsin(an) * rr;
+            by[k] = y0 - fcos(an) * rr;
+        }
     }
 }
 
@@ -425,30 +462,29 @@ static float lit(float sw, float ang)
 static void radar_items(float scale, float R, float sw, int64_t now, int sel, int *rest)
 {
     int ord[OT_MAX];
+    float bx[OT_MAX], by[OT_MAX], br[OT_MAX];
+    bool in[OT_MAX];
     const int n = ot_order(&orb_w, orb_ui.layers, true, CAP, sel, ord, rest);
     const float x0 = x0c(), y0 = y0c(), t_s = (float)now / 1000.0f;
+    blip_places(ord, n, scale, R, bx, by, br, in);
     for (int k = n - 1; k >= 0; k--) {  // the rings of the distance and the doubt: the first ones of the order only
         const ot_tag_t *t = &orb_w.t[ord[k]];
         if (k >= RINGS && ord[k] != sel && !t->away) {
             continue;
         }
         const int a = (int)(fade(t, now) * (t->layer == L_BLE ? 90 : 130 + 70 * fsin(t_s * 4 + k)));
-        if (t->fix) {
-            float x, y;
-            if (place(t, scale, R, &x, &y)) {
-                halo(x, y, fminf(fmaxf(t->doubt * scale, 12), 34), col(t), a / 3);
-            }
-        } else if (t->dist * scale < R - 14) {  // (out of the range: only its blip on the rim)
+        if (t->fix && in[k]) {
+            halo(bx[k], by[k], fminf(fmaxf(t->doubt * scale, 12), 34), col(t), a / 3);
+        } else if (!t->fix && in[k]) {  // (out of the range: only its blip on the rim)
             dash_ring(t->dist * scale, 24, col(t), a);
         }
     }
     s_nhit = 0;
-    for (int k = n - 1; k >= 0; k--) {  // the blips (the near ones on top)
+    for (int k = n - 1; k >= 0; k--) {  // the blips (the first ones of the order on top)
         const ot_tag_t *t = &orb_w.t[ord[k]];
-        float x, y;
-        const bool in = place(t, scale, R, &x, &y);
-        const int a = (int)(255 * fade(t, now) * lit(sw, atan2f(x - x0, y0 - y)) * (in ? 1.0f : 0.6f));
-        blip(t->layer, x, y, in ? 10 : 7, col(t), a, t->layer == L_TRK || ord[k] == sel);
+        const float x = bx[k], y = by[k];
+        const int a = (int)(255 * fade(t, now) * lit(sw, atan2f(x - x0, y0 - y)) * (in[k] ? 1.0f : 0.6f));
+        blip(t->layer, x, y, br[k], col(t), a, t->layer == L_TRK || ord[k] == sel);
         if (t->away) {
             tfd_ring(x, y, 14 + 3 * fsin(t_s * 6), 1.6f, C_AWAY, 220);
         }
@@ -462,18 +498,24 @@ static void radar_items(float scale, float R, float sw, int64_t now, int sel, in
         s_hit[s_nhit].y = y;
         s_hit[s_nhit++].i = ord[k];
     }
-    box_t boxes[LBOX_N] = {
-            {x0 - 16, y0 - 16, x0 + 16, y0 + 12},                                      // (the arrow in the middle)
-            {x0 - 80, y0 - R * 0.70f - 18, x0 + 80, y0 - R * 0.70f + 38},              // (the title, the page dots)
-            {x0 - R * 0.7f, y0 + R * 0.62f - 18, x0 + R * 0.7f, y0 + R * 0.62f + 42},  // (the status)
-    };
-    int nb = 3;
-    for (int k = 0; k < n; k++) {  // the labels over them (in the order: the first ones win a place)
-        const ot_tag_t *t = &orb_w.t[ord[k]];
-        float x, y;
-        if (k < LABELS || ord[k] == sel) {
-            place(t, scale, R, &x, &y);
-            radar_label(t, x, y, R, boxes, &nb);
+    // the labels: first the ones that must show (the chosen source, a tracker away from its owner), then the first
+    // LABELS ones of the order; a label with no free place is not drawn (its blip stays)
+    static ol_set_t ls;  // (about 800 bytes: not on the stack of the app task)
+    label_obstacles(&ls, R, ord, bx, by, br, n, sel);
+    for (int pass = 0; pass < 2; pass++) {
+        for (int k = 0; k < n; k++) {
+            const ot_tag_t *t = &orb_w.t[ord[k]];
+            const bool must = ord[k] == sel || t->away;
+            if (pass == 0 ? !must : must || k >= LABELS) {
+                continue;
+            }
+            char txt[OT_NAME + 12];
+            float w;
+            ol_box_t b;
+            label_text(t, R, txt, sizeof txt, &w);
+            if (ol_place(&ls, bx[k], by[k], br[k] + (must ? 8 : 0), w + 2, 18, must, &b)) {
+                radar_label(txt, &b);
+            }
         }
     }
 }
@@ -671,7 +713,7 @@ static int nearest_tracker(void)
 static void status(int sel, int rest)
 {
     const float x0 = x0c(), y0 = y0c(), R = radius();
-    const int y = (int)(y0 + R * 0.62f), w = (int)(R * 1.4f);
+    const int y = (int)status_y(), w = (int)(R * 1.4f);
     char b[64], l[OT_NAME];
     const int show = sel >= 0 ? sel : orb_ui.page == P_RADAR ? nearest_tracker() : -1;
     if (orb_ui.page != P_LAYERS && show >= 0) {

@@ -9,6 +9,7 @@
   "app_orbradar.c",
   "orb_trk.c",
   "orb_ble.c",
+  "orb_lbl.c",
   "orb_rad.c",
   "orb_draw.c"
  ],
