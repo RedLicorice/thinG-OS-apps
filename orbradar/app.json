@@ -8,9 +8,12 @@
  "srcs": [
   "app_orbradar.c",
   "orb_trk.c",
-  "orb_trkui.c"
+  "orb_ble.c",
+  "orb_lbl.c",
+  "orb_rad.c",
+  "orb_draw.c"
  ],
  "store": {
-  "en": "Find hidden Bluetooth orbs, or item trackers. LIVE: hide beacons named ORB-1 to ORB-7; the radar beeps faster as you get close. DEMO: 7 virtual orbs, tilt to walk. TRACKERS: AirTag, Tile, SmartTag and Google tags near you, placed on a radar that turns with you. Is one hidden on you or your car?"
+  "en": "Item trackers (AirTag, Tile, SmartTag, Google tags), Bluetooth devices and Wi-Fi access points around you, on a radar that turns with you. Walk a short loop to place each one. Swipe for the list and for the layers to show. Is a tracker hidden on you or your car?"
  }
 }
