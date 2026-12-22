@@ -6,7 +6,7 @@
 // drawn (a label that must show takes the first place inside the circle). Plain C with no OS calls (tests/unit/test_orb_lbl.c).
 #include <stdbool.h>
 
-#define OL_MAX 48  // the boxes that a set holds (the obstacles and the labels placed)
+#define OL_MAX   48  // the boxes that a set holds (the obstacles and the labels placed)
 #define OL_GAP   4   // px between a blip and its label
 #define OL_TRIES 12  // the places that a label tries
 

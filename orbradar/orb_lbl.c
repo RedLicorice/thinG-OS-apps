@@ -51,12 +51,12 @@ bool ol_place(ol_set_t *s, float x, float y, float rd, float w, float h, bool mu
     // (right, left, above, below; then the 4 corners; then the 4 sides again, one more gap away)
     const float d = rd + OL_GAP, e = d + 2 * OL_GAP + h;
     const ol_box_t c[OL_TRIES] = {
-            {x + d, y - h / 2, x + d + w, y + h / 2},  {x - d - w, y - h / 2, x - d, y + h / 2},
-            {x - w / 2, y - d - h, x + w / 2, y - d},  {x - w / 2, y + d, x + w / 2, y + d + h},
-            {x + d, y - d - h, x + d + w, y - d},      {x - d - w, y - d - h, x - d, y - d},
-            {x + d, y + d, x + d + w, y + d + h},      {x - d - w, y + d, x - d, y + d + h},
-            {x + e, y - h / 2, x + e + w, y + h / 2},  {x - e - w, y - h / 2, x - e, y + h / 2},
-            {x - w / 2, y - e - h, x + w / 2, y - e},  {x - w / 2, y + e, x + w / 2, y + e + h},
+            {x + d, y - h / 2, x + d + w, y + h / 2}, {x - d - w, y - h / 2, x - d, y + h / 2},
+            {x - w / 2, y - d - h, x + w / 2, y - d}, {x - w / 2, y + d, x + w / 2, y + d + h},
+            {x + d, y - d - h, x + d + w, y - d},     {x - d - w, y - d - h, x - d, y - d},
+            {x + d, y + d, x + d + w, y + d + h},     {x - d - w, y + d, x - d, y + d + h},
+            {x + e, y - h / 2, x + e + w, y + h / 2}, {x - e - w, y - h / 2, x - e, y + h / 2},
+            {x - w / 2, y - e - h, x + w / 2, y - e}, {x - w / 2, y + e, x + w / 2, y + e + h},
     };
     int first_in = -1;
     for (int k = 0; k < OL_TRIES; k++) {

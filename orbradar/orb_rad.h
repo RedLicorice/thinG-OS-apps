@@ -28,15 +28,15 @@ enum {
 extern const float ORB_RANGES[RANGES_N];
 
 typedef struct {
-    unsigned layers;      // the layers on (bit 1 << L_*)
-    int page;             // P_*
-    int range;            // the index in ORB_RANGES
-    bool ble_ok;          // the Bluetooth scan runs (false: no Bluetooth now)
-    bool wifi_wait;       // no WiFi scan was possible at the last try (the WiFi is off or connects)
-    bool has_sel;         // a source is chosen: its layer and its address
+    unsigned layers;  // the layers on (bit 1 << L_*)
+    int page;         // P_*
+    int range;        // the index in ORB_RANGES
+    bool ble_ok;      // the Bluetooth scan runs (false: no Bluetooth now)
+    bool wifi_wait;   // no WiFi scan was possible at the last try (the WiFi is off or connects)
+    bool has_sel;     // a source is chosen: its layer and its address
     uint8_t sel_layer;
     uint8_t sel_addr[6];
-    float list_y;         // LIST: the scroll (px, 0 = the top)
+    float list_y;  // LIST: the scroll (px, 0 = the top)
 } orb_ui_t;
 
 extern orb_ui_t orb_ui;
@@ -63,4 +63,4 @@ void draw_frame(void);             // the whole frame: the page, the title, the 
 void draw_free(void);              // the buffer of the still part goes (the app closes)
 int draw_hit_layer(int x, int y);  // LAYERS: the layer of the card at (x, y), or -1
 int draw_hit_item(int x, int y);   // the source at (x, y) on the page now (an index in orb_w.t), or -1
-float draw_list_max(void);        // LIST: the largest scroll (px)
+float draw_list_max(void);         // LIST: the largest scroll (px)

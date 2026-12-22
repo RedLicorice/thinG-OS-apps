@@ -25,29 +25,29 @@ static const char *find(const pair_t *t, int n, uint16_t key)
 
 // the Apple messages, the most specific first (the order is the rank)
 static const pair_t APPLE[] = {
-        {0x07, "AIRPODS"},     {0x02, "IBEACON"},      {0x0B, "APPLE WATCH"},   {0x09, "AIRPLAY"},
-        {0x0E, "IPHONE HOTSPOT"}, {0x06, "HOMEKIT"},   {0x05, "APPLE AIRDROP"}, {0x0C, "APPLE HANDOFF"},
-        {0x0F, "APPLE DEVICE"}, {0x10, "APPLE DEVICE"}, {0x12, "APPLE FIND MY"},
+        {0x07, "AIRPODS"},        {0x02, "IBEACON"},      {0x0B, "APPLE WATCH"},   {0x09, "AIRPLAY"},
+        {0x0E, "IPHONE HOTSPOT"}, {0x06, "HOMEKIT"},      {0x05, "APPLE AIRDROP"}, {0x0C, "APPLE HANDOFF"},
+        {0x0F, "APPLE DEVICE"},   {0x10, "APPLE DEVICE"}, {0x12, "APPLE FIND MY"},
 };
 #define N_APPLE ((int)(sizeof APPLE / sizeof APPLE[0]))
 
 // the company ids of the manufacturer data (the Bluetooth SIG)
 static const pair_t COMPANY[] = {
-        {0x004C, "APPLE"},   {0x0006, "MICROSOFT"}, {0x0075, "SAMSUNG"},  {0x00E0, "GOOGLE"},  {0x0087, "GARMIN"},
-        {0x0059, "NORDIC"},  {0x02E5, "ESPRESSIF"}, {0x009E, "BOSE"},     {0x012D, "SONY"},    {0x0157, "HUAMI"},
-        {0x027D, "HUAWEI"},  {0x038F, "XIAOMI"},    {0x0171, "AMAZON"},   {0x000F, "BROADCOM"}, {0x000D, "TI"},
-        {0x0499, "RUUVI"},
+        {0x004C, "APPLE"},  {0x0006, "MICROSOFT"}, {0x0075, "SAMSUNG"},   {0x00E0, "GOOGLE"},
+        {0x0087, "GARMIN"}, {0x0059, "NORDIC"},    {0x02E5, "ESPRESSIF"}, {0x009E, "BOSE"},
+        {0x012D, "SONY"},   {0x0157, "HUAMI"},     {0x027D, "HUAWEI"},    {0x038F, "XIAOMI"},
+        {0x0171, "AMAZON"}, {0x000F, "BROADCOM"},  {0x000D, "TI"},        {0x0499, "RUUVI"},
 };
 // the 16-bit service UUIDs
 static const pair_t SERVICE[] = {
-        {0x180D, "HEART RATE"}, {0x1812, "KEYBOARD/MOUSE"}, {0x1816, "BIKE SENSOR"}, {0x181A, "ENV SENSOR"},
-        {0x1809, "THERMOMETER"}, {0xFE2C, "FAST PAIR"},     {0xFEAA, "EDDYSTONE"},   {0xFE95, "XIAOMI"},
+        {0x180D, "HEART RATE"},  {0x1812, "KEYBOARD/MOUSE"}, {0x1816, "BIKE SENSOR"}, {0x181A, "ENV SENSOR"},
+        {0x1809, "THERMOMETER"}, {0xFE2C, "FAST PAIR"},      {0xFEAA, "EDDYSTONE"},   {0xFE95, "XIAOMI"},
 };
 // the categories of the appearance (its value >> 6)
 static const pair_t LOOK[] = {
-        {1, "PHONE"},  {2, "COMPUTER"}, {3, "WATCH"},   {4, "CLOCK"},  {5, "DISPLAY"},
-        {6, "REMOTE"}, {7, "GLASSES"},  {8, "TAG"},     {9, "KEYRING"}, {10, "MEDIA PLAYER"},
-        {13, "HEART RATE"}, {15, "KEYBOARD/MOUSE"},
+        {1, "PHONE"},   {2, "COMPUTER"},      {3, "WATCH"},       {4, "CLOCK"},
+        {5, "DISPLAY"}, {6, "REMOTE"},        {7, "GLASSES"},     {8, "TAG"},
+        {9, "KEYRING"}, {10, "MEDIA PLAYER"}, {13, "HEART RATE"}, {15, "KEYBOARD/MOUSE"},
 };
 #define N_OF(t) ((int)(sizeof(t) / sizeof((t)[0])))
 
@@ -140,5 +140,6 @@ void ob_wifi_type(int ch, int auth, char *out, int n)
 {
     // (the values of wifi_auth_mode_t: open, WEP, WPA, WPA2, WPA/WPA2, WPA2 enterprise, WPA3, WPA2/WPA3)
     static const char *const AUTH[] = {"OPEN", "WEP", "WPA", "WPA2", "WPA2", "WPA2-ENT", "WPA3", "WPA3"};
-    snprintf(out, (size_t)n, "CH %d %s", ch, auth >= 0 && auth < (int)(sizeof AUTH / sizeof AUTH[0]) ? AUTH[auth] : "SECURE");
+    snprintf(out, (size_t)n, "CH %d %s", ch,
+             auth >= 0 && auth < (int)(sizeof AUTH / sizeof AUTH[0]) ? AUTH[auth] : "SECURE");
 }
