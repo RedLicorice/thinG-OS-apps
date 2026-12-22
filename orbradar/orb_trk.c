@@ -1,4 +1,4 @@
-// The tracker radar of ORB RADAR: the walk, the path points and the fit (see orb_trk.h).
+// The world of ORB RADAR: the walk, the path points, the fit and the order of the sources (see orb_trk.h).
 #include "orb_trk.h"
 #include <math.h>
 #include <string.h>
@@ -11,6 +11,9 @@ void ot_reset(ot_world_t *w, float step_len)
 {
     memset(w, 0, sizeof *w);
     w->len = step_len;
+    for (int l = 0; l < OT_LAYERS; l++) {
+        w->m[l] = (ot_model_t)OT_MODEL_TAG;
+    }
 }
 
 void ot_turn(ot_world_t *w, float dh)
@@ -56,9 +59,9 @@ void ot_step(ot_world_t *w, int steps)
     }
 }
 
-float ot_dist(float rssi, float p0)
+float ot_dist(float rssi, float p0, float n)
 {
-    const float d = powf(10.0f, (p0 - rssi) / (10.0f * OT_N));
+    const float d = powf(10.0f, (p0 - rssi) / (10.0f * n));
     return d < 0.2f ? 0.2f : d > 99.0f ? 99.0f : d;
 }
 
@@ -77,31 +80,50 @@ static float median(const ot_pt_t *p)
     return p->n & 1 ? v[p->n / 2] : 0.5f * (v[p->n / 2 - 1] + v[p->n / 2]);
 }
 
-int ot_heard(ot_world_t *w, const uint8_t addr[6], uint8_t kind, bool near, bool away, int8_t rssi, int64_t t_ms)
+int ot_find(const ot_world_t *w, int layer, const uint8_t addr[6])
 {
-    int i = 0;
-    while (i < w->n && memcmp(w->t[i].addr, addr, 6)) {
-        i++;
+    for (int i = 0; i < w->n; i++) {
+        if (w->t[i].layer == layer && !memcmp(w->t[i].addr, addr, 6)) {
+            return i;
+        }
     }
-    if (i == w->n) {
-        if (w->n == OT_MAX) {
-            i = 0;  // (full: the one heard the longest ago goes)
-            for (int k = 1; k < w->n; k++) {
-                i = w->t[k].last_ms < w->t[i].last_ms ? k : i;
-            }
-        } else {
-            w->n++;
+    return -1;
+}
+
+// the place of a new source: a free one, else the one heard the longest ago of a lower or the same rank (-1: none)
+static int slot(ot_world_t *w, int layer)
+{
+    if (w->n < OT_MAX) {
+        return w->n++;
+    }
+    int i = -1;
+    for (int k = 0; k < w->n; k++) {
+        if (w->m[w->t[k].layer].rank <= w->m[layer].rank && (i < 0 || w->t[k].last_ms < w->t[i].last_ms)) {
+            i = k;
+        }
+    }
+    return i;
+}
+
+int ot_heard(ot_world_t *w, int layer, const uint8_t addr[6], int8_t rssi, int64_t t_ms)
+{
+    if (layer < 0 || layer >= OT_LAYERS) {
+        return -1;
+    }
+    int i = ot_find(w, layer, addr);
+    if (i < 0) {
+        i = slot(w, layer);
+        if (i < 0) {
+            return -1;
         }
         memset(&w->t[i], 0, sizeof w->t[i]);
         memcpy(w->t[i].addr, addr, 6);
+        w->t[i].layer = (uint8_t)layer;
         w->t[i].first_ms = t_ms;
         w->t[i].rssi = rssi;
-        w->t[i].p0 = OT_P0;
+        w->t[i].p0 = w->m[layer].p0;
     }
     ot_tag_t *t = &w->t[i];
-    t->kind = kind;
-    t->near = near;
-    t->away = away;
     t->last_ms = t_ms;
     t->packets++;
     t->rssi += 0.25f * ((float)rssi - t->rssi);
@@ -124,11 +146,12 @@ int ot_heard(ot_world_t *w, const uint8_t addr[6], uint8_t kind, bool near, bool
     return i;
 }
 
-void ot_tick(ot_world_t *w, int64_t now_ms)
+// keep only the sources that keep(w, i, arg) says
+static void keep_if(ot_world_t *w, bool (*keep)(const ot_tag_t *t, int64_t arg), int64_t arg)
 {
     int k = 0;
     for (int i = 0; i < w->n; i++) {
-        if (now_ms - w->t[i].last_ms <= OT_DROP) {
+        if (keep(&w->t[i], arg)) {
             if (k != i) {
                 w->t[k] = w->t[i];
             }
@@ -136,12 +159,31 @@ void ot_tick(ot_world_t *w, int64_t now_ms)
         }
     }
     w->n = k;
-    for (int i = 0; i < w->n; i++) {
-        ot_tag_t *t = &w->t[i];
-        t->dist = t->fix ? hypotf(t->fx - w->x, t->fy - w->y) : ot_dist(t->rssi, OT_P0);
-    }
+    w->rr = w->n ? w->rr % w->n : 0;
+}
+static bool heard_lately(const ot_tag_t *t, int64_t now_ms)
+{
+    return now_ms - t->last_ms <= OT_DROP;
+}
+static bool other_layer(const ot_tag_t *t, int64_t layer)
+{
+    return t->layer != layer;
 }
 
+void ot_forget(ot_world_t *w, int layer)
+{
+    keep_if(w, other_layer, layer);
+}
+
+void ot_tick(ot_world_t *w, int64_t now_ms)
+{
+    keep_if(w, heard_lately, now_ms);
+    for (int i = 0; i < w->n; i++) {
+        ot_tag_t *t = &w->t[i];
+        const ot_model_t *m = &w->m[t->layer];
+        t->dist = t->fix ? hypotf(t->fx - w->x, t->fy - w->y) : ot_dist(t->rssi, m->p0, m->n);
+    }
+}
 
 // log2(x) for x > 0, within 1e-4 (the cost of the grid: a log for each cell and point; the exact one is too slow)
 static inline float fast_log2(float x)
@@ -189,7 +231,8 @@ static bool spans(const float *px, const float *py, int n)
 static void grid_row(ot_world_t *w, int gy)
 {
     ot_job_t *j = &w->job;
-    const float k = 5.0f * OT_N * 0.30103f;  // (10 n log10(d) = 5 n log10(d^2) = k log2(d^2))
+    const float k = 5.0f * j->m.n * 0.30103f;  // (10 n log10(d) = 5 n log10(d^2) = k log2(d^2))
+    const float lo = j->m.p0_lo, hi = j->m.p0_hi;
     const float y = j->cy + (gy - OT_GN / 2) * OT_CELL_M;
     float dy2[OT_PTS];
     for (int i = 0; i < j->n; i++) {
@@ -206,7 +249,7 @@ static void grid_row(ot_world_t *w, int gy)
             s2 += v * v;
         }
         float p = s / j->n;
-        p = p < OT_P0_LO ? OT_P0_LO : p > OT_P0_HI ? OT_P0_HI : p;
+        p = p < lo ? lo : p > hi ? hi : p;
         const int c = gy * OT_GN + gx;
         w->cost[c] = s2 - 2 * p * s + j->n * p * p;
         if (c == 0 || w->cost[c] < w->cost[j->best]) {
@@ -216,17 +259,14 @@ static void grid_row(ot_world_t *w, int gy)
     }
 }
 
-// the end of a job: the doubt and the place from the costs of the grid, to the tracker (when it is still there)
+// the end of a job: the doubt and the place from the costs of the grid, to the source (when it is still there)
 static void job_end(ot_world_t *w)
 {
     ot_job_t *j = &w->job;
     j->on = false;
-    int i = 0;
-    while (i < w->n && memcmp(w->t[i].addr, j->addr, 6)) {
-        i++;
-    }
-    if (i == w->n) {
-        return;  // (the tracker went while its fit ran)
+    const int i = ot_find(w, j->layer, j->addr);
+    if (i < 0) {
+        return;  // (the source went while its fit ran)
     }
     ot_tag_t *t = &w->t[i];
     const float c0 = w->cost[j->best];
@@ -265,8 +305,8 @@ static void job_end(ot_world_t *w)
     t->p0 = j->p0;
 }
 
-// a new job for the tracker i: its path points now, round the user now; false = no fit (too few points, a straight
-// walk: the tracker is a ring)
+// a new job for the source i: its path points now, round the user now; false = no fit (too few points, a straight
+// walk: the source is a ring)
 static bool job_start(ot_world_t *w, int i)
 {
     ot_tag_t *t = &w->t[i];
@@ -288,11 +328,13 @@ static bool job_start(ot_world_t *w, int i)
         return false;
     }
     memcpy(j->addr, t->addr, 6);
+    j->layer = t->layer;
+    j->m = w->m[t->layer];
     j->cx = w->x;
     j->cy = w->y;
     j->row = 0;
     j->best = 0;
-    j->p0 = OT_P0;
+    j->p0 = j->m.p0;
     j->on = true;
     return true;
 }
@@ -326,4 +368,34 @@ void ot_fit(ot_world_t *w, int i)
     if (job_start(w, i)) {
         ot_fit_next(w, OT_GN);
     }
+}
+
+// the source a comes before b in the order
+static bool before(const ot_world_t *w, const ot_tag_t *a, const ot_tag_t *b, bool by_rank)
+{
+    const int ra = w->m[a->layer].rank, rb = w->m[b->layer].rank;
+    return by_rank && ra != rb ? ra > rb : a->dist < b->dist;
+}
+
+int ot_order(const ot_world_t *w, unsigned mask, bool by_rank, int cap, int must, int *out, int *rest)
+{
+    int all[OT_MAX], n = 0;
+    for (int i = 0; i < w->n; i++) {
+        if (!(mask >> w->t[i].layer & 1)) {
+            continue;
+        }
+        int k = n++;  // (an insertion sort: at most OT_MAX)
+        for (; k > 0 && before(w, &w->t[i], &w->t[all[k - 1]], by_rank); k--) {
+            all[k] = all[k - 1];
+        }
+        all[k] = i;
+    }
+    int m = 0;
+    for (int k = 0; k < n; k++) {
+        if (k < cap || all[k] == must || w->t[all[k]].away) {
+            out[m++] = all[k];
+        }
+    }
+    *rest = n - m;
+    return m;
 }
