@@ -1,8 +1,8 @@
 {
  "tfn_app": 1,
- "name": "ORB RADAR",
+ "name": "WIRELESS RADAR",
  "sym": "app_orbradar",
- "group": "GAMES",
+ "group": "UTIL",
  "emoji": "📡",
  "new": true,
  "srcs": [

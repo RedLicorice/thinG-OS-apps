@@ -669,7 +669,7 @@ static void title(void)
 {
     static const char *const NAME[P_N] = {"RADAR", "LIST", "LAYERS"};
     const float x0 = x0c(), y0 = y0c(), R = radius(), y = y0 - R * 0.70f;
-    tfd_text_c(&KF_NAME, (int)x0, (int)y, "ORB RADAR", C_TEXT, (int)R);
+    tfd_text_c(&KF_NAME, (int)x0, (int)y, "WIRELESS RADAR", C_TEXT, (int)R);
     tfd_text_c(&KF_LABEL, (int)x0, (int)y + 20, NAME[orb_ui.page % P_N], C_DIM, (int)R);
     for (int p = 0; p < P_N; p++) {  // (the page dots)
         const float x = x0 + (p - (P_N - 1) / 2.0f) * 14;

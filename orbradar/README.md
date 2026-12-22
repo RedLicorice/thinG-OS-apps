@@ -1,7 +1,7 @@
-# ORB RADAR
+# WIRELESS RADAR
 
 The radio sources around you on one radar, with no phone and no GPS, for TFN OS (round AMOLED boards first, all
-kinds work). The look of ORB RADAR: a teal radar with its grid, its range rings and a sweep; each source is a glowing
+kinds work). The look of WIRELESS RADAR: a teal radar with its grid, its range rings and a sweep; each source is a glowing
 blip with the icon of its layer. The radar turns with you (heading up; the orange mark on the rim is where you faced
 when the app opened; the white dots are your walk).
 
