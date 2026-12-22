@@ -196,7 +196,7 @@ static void icon(int x, int y, int s)
 }
 
 const app_t app_orbradar = {
-        .name = "ORB RADAR",
+        .name = "WIRELESS RADAR",
         .landscape = true,
         .round_fit = true,
         .round = APP_ROUND_HI,  // (the round panel: the radar fills the circle)
