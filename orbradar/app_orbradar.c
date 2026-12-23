@@ -7,7 +7,7 @@
 // THE SCREEN: three pages, RADAR, LIST and LAYERS (a swipe to the side; the page dots under the title). A tap on a
 // source (a blip on the radar, a row of the list) shows its details at the bottom; a tap on the empty radar changes
 // the range (5, 10, 20, 40 m); a tap on a card of LAYERS turns the layer on or off. The settings panel: the page, the
-// layers, SOUND. The limits: apps/orbradar/README.md.
+// layers, SOUND. The limits: README.md.
 #include <stdlib.h>
 #include "tfn/app.h"
 #include "tfn/audio.h"

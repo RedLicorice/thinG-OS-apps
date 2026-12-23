@@ -1,6 +1,6 @@
 # WIRELESS RADAR
 
-The radio sources around you on one radar, with no phone and no GPS, for TFN OS (round AMOLED boards first, all
+The radio sources around you on one radar, with no phone and no GPS, for thinG OS (round AMOLED boards first, all
 kinds work). The look of WIRELESS RADAR: a teal radar with its grid, its range rings and a sweep; each source is a glowing
 blip with the icon of its layer. The radar turns with you (heading up; the orange mark on the rim is where you faced
 when the app opened; the white dots are your walk).
@@ -62,7 +62,7 @@ log-distance path loss, P0 fitted for each cell of a 0.5 m grid, a few rows in e
 
 ```
 python sdk/tools/sdk_pack.py --kinds am175 --no-zip --out build_dev/sdkpack/tfn-sdk
-python build_dev/sdkpack/tfn-sdk/tools/tfn_app.py build apps/orbradar --kinds am175 --sdk build_dev/sdkpack/tfn-sdk \
+python build_dev/sdkpack/tfn-sdk/tools/tfn_app.py build apps_gos/orbradar --kinds am175 --sdk build_dev/sdkpack/tfn-sdk \
     --out build_dev/apps --push <board ip>
 ```
 
