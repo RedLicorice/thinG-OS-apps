@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include "orb_trk.h"
 
+#define TAU 6.2831853f
+
 // the layers (the bit 1 << L_* of orb_ui.layers), in the order of the page LAYERS
 enum {
     L_TRK,   // item trackers (AirTag, Tile, SmartTag, the Google network): trktag.h

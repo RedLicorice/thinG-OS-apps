@@ -18,6 +18,7 @@
 #include "tfn/sysui.h"
 #include "tfn/uikit.h"
 #include "orb_rad.h"
+#include "tficon/tficon.h"
 
 #define SWIPE_PX 50  // a swipe to the side this long changes the page
 
@@ -179,20 +180,41 @@ static bool keep_on(void)
     return true;  // (a search: the screen stays on)
 }
 
-// the menu icon: a radar with a sweep and two orbs
+// the menu icon: a radar dish on a teal tile; the sweep turns, and each blip lights up as it passes
 static void icon(int x, int y, int s)
 {
-    gfx_fill_rect(x, y, s, s, rgb(3, 16, 18));
-    const int c = s / 2;
-    gfx_ring(x + c, y + c, s * 45 / 100, s * 42 / 100, rgb(40, 200, 170));
-    gfx_ring(x + c, y + c, s * 28 / 100, s * 26 / 100, rgb(30, 140, 120));
-    const float a = icon_time() * 2.4f;
-    for (int i = 0; i < s * 42 / 100; i++) {
-        gfx_fill_rect(x + c + (int)(fsin(a) * i), y + c - (int)(fcos(a) * i), 2, 2, rgb(120, 240, 210));
+    tfi_begin(x, y, s);
+    tfi_tile(x, y, s, tfi_hex(0x3fe0c0), tfi_hex(0x0b5f6e));
+    const float u = s / 100.0f, cx = x + 50 * u, cy = y + 50 * u, R = 36 * u, a = tfi_ph(2) * TAU;
+    tfi_drop_disc(cx, cy, R, 4 * u, 90);
+    tfi_disc(cx, cy, R, tfi_hex(0x0c3338), tfi_hex(0x041418), 256);
+    // the light behind the beam, in steps
+    enum {
+        STEPS = 7
+    };
+    const float part = 1.5f / STEPS;
+    for (int i = 0; i < STEPS; i++) {
+        tfd_arc(cx, cy, R / 2, R, a - (i + 1) * part, a - i * part, tfi_hex(0x2fe6b8), 130 * (STEPS - i) / STEPS);
     }
-    gfx_fill_circle(x + c + s / 5, y + c - s / 6, s / 14, rgb(255, 160, 40));
-    gfx_fill_circle(x + c - s / 4, y + c + s / 8, s / 18, rgb(255, 160, 40));
-    gfx_fill_circle(x + c, y + c, s / 30 + 1, rgb(255, 255, 255));
+    const uint16_t line = tfi_hex(0x2aa58f);
+    tfi_ring(cx, cy, R * 0.66f, 1.6f * u, line, 200);
+    tfi_ring(cx, cy, R * 0.33f, 1.6f * u, line, 200);
+    tfi_ring(cx, cy, R, 3.2f * u, tfi_hex(0xe6fff8), 256);
+    tfd_line(cx, cy, cx + fcos(a) * R * 0.95f, cy + fsin(a) * R * 0.95f, 2.6f * u, tfi_hex(0xc8fff0), 256);
+    static const struct {
+        float a, r, size;
+        uint32_t c;
+    } BLIP[] = {{5.5f, 0.66f, 6, 0xffa52e}, {2.7f, 0.62f, 5, 0xff6a4d}, {1.2f, 0.45f, 4, 0x6fd0ff}};
+    for (int i = 0; i < 3; i++) {
+        float d = (a - BLIP[i].a) / TAU;  // (the part of a turn since the beam passed)
+        d = d < 0 ? d + 1 : d;
+        const float bx = cx + fcos(BLIP[i].a) * R * BLIP[i].r, by = cy + fsin(BLIP[i].a) * R * BLIP[i].r;
+        const uint16_t c = tfi_hex(BLIP[i].c);
+        tfd_disc(bx, by, BLIP[i].size * 1.7f * u, c, tfi_qa((int)(110 * (1 - d)), 8));
+        tfd_disc(bx, by, BLIP[i].size * u, tfi_light(c, tfi_qa((int)(130 * (1 - d)), 8)), 256);
+    }
+    tfd_disc(cx, cy, 3.4f * u, tfi_hex(0xffffff), 256);
+    tfi_end();
 }
 
 const app_t app_orbradar = {

@@ -21,7 +21,6 @@
 #include "orb_lbl.h"
 #include "orb_rad.h"
 
-#define TAU     6.2831853f
 #define CAP     10  // the sources drawn on the radar at most (a tracker away from its owner and the chosen one: always)
 #define LABELS  5   // the first sources of the order get a label on the radar
 #define RINGS   4   // and the first ones a ring of their distance (or the glow of their doubt)
