@@ -1,0 +1,17 @@
+{
+ "kinds": [
+  "am175",
+  "f318"
+ ],
+ "apps": [
+  "orbradar",
+  "clock",
+  "weather",
+  "ringseq",
+  "studio",
+  "safe",
+  "pads",
+  "pinball",
+  "gamepad"
+ ]
+}

@@ -7,6 +7,13 @@ submodule `apps_gos/`. The apps that come from TFN OS are in `apps/` of the syst
 |---|---|---|
 | [`orbradar`](orbradar/README.md) | WIRELESS RADAR | The trackers, the Bluetooth devices and the Wi-Fi networks near you, on a round radar |
 
+## The app store
+
+The branch `gh-pages` of this repo is the store that the boards of thinG OS read:
+https://redlicorice.github.io/thinG-OS-apps/store/. It is a signed list of the apps in
+[`store_list.json`](store_list.json) with their app files. Most of those apps come from TFN OS; their source is in the
+system repo. How to make it: `sdk/docs/store.md` of the system repo, section 7.
+
 ## Build an app
 
 In a clone of the system repo (`git clone --recurse-submodules https://github.com/RedLicorice/thinG-OS`), after a
