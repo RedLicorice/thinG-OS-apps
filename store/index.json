@@ -1,0 +1,692 @@
+{
+ "tfn_store": 1,
+ "release": "",
+ "key_id": "db7248674ae7ec99",
+ "pubkey": "04ecbc3bae997648d987eaf83deefc06f4f9c965432d49851241c4cbbd34ae3b07c62d17a41c6b12ea6264630c57880b50987f5b55cb69aabdb384815b4808206d",
+ "kinds": [
+  "am175",
+  "f318"
+ ],
+ "apps": [
+  {
+   "id": "clock",
+   "name": "CLOCK",
+   "ver": "1.0.0",
+   "code": 263582022,
+   "group": "UTIL",
+   "emoji": "⏰",
+   "desc": "World clock, alarms, a timer and a stopwatch. The alarms ring also when another app is open (snooze, days, sounds, a night mode). The board keeps the time in its clock chip.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/clock/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 141932,
+     "ram": 143728,
+     "files": {
+      "manifest.txt": {
+       "size": 557,
+       "sha256": "b913ae838a9518b873a222bcc16e98a0fa5386559a533d0f74e49796cd50695b"
+      },
+      "app.elf": {
+       "size": 141932,
+       "sha256": "8910fd8d8ddcb1764dedac83b419fb78e576a58a7528e36e5f4812041456515a"
+      },
+      "icon.bin": {
+       "size": 47554,
+       "sha256": "8bc5439af5e4fa65f6be2fe7f7d8a46a16db244f3ffb252853e656c6ddb871b6"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "475d67eccdaed2947c55411fb6e15121a4ff8ceaf8096949f5437e9afc60269b"
+      }
+     },
+     "zip": {
+      "path": "apps/clock/clock-am175.zip",
+      "size": 85170,
+      "sha256": "42bcbfa66c37c262d72fa2d2a52242dd142527b3bb8a70948f610db7c717840e"
+     }
+    },
+    "f318": {
+     "path": "apps/clock/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 142456,
+     "ram": 144224,
+     "files": {
+      "manifest.txt": {
+       "size": 556,
+       "sha256": "18d91331192e58f86f865b539656550c3b995fface7da186e2341b84c43833c9"
+      },
+      "app.elf": {
+       "size": 142456,
+       "sha256": "34e131eee10a825e50886a9ec966dc9665fcbb0ba3889cdad478e432ccf0614a"
+      },
+      "icon.bin": {
+       "size": 47554,
+       "sha256": "8bc5439af5e4fa65f6be2fe7f7d8a46a16db244f3ffb252853e656c6ddb871b6"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "ade93b5cd7597c01273829b7851d50dd400b3332e4b8b628c47c0025c88131e8"
+      }
+     },
+     "zip": {
+      "path": "apps/clock/clock-f318.zip",
+      "size": 85986,
+      "sha256": "994a57b0bd2f5fbfba9f8951edf1a43d61ad012134af4691ea111379813de950"
+     }
+    }
+   }
+  },
+  {
+   "id": "gamepad",
+   "name": "GAMEPAD",
+   "ver": "1.0.0",
+   "code": 263582023,
+   "group": "UTIL",
+   "emoji": "🎮",
+   "desc": "The board becomes a Bluetooth game controller for a computer or a phone: 16 buttons, a hat and two sticks. Tilt the board, press the buttons on the screen, or move the whole board (RETRO MOVE). Six profiles; the web page /pad of the board changes them.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/gamepad/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [
+      "hid"
+     ],
+     "bytes": 48100,
+     "ram": 48144,
+     "files": {
+      "manifest.txt": {
+       "size": 638,
+       "sha256": "34ab595ce625760d03ed353c8417f63f982339c54a2a086041a552e244d14267"
+      },
+      "app.elf": {
+       "size": 48100,
+       "sha256": "7a0ef1b3e9f1f3708493f202d55b9b53cd7a33899460bd8126de6235f4b9edb6"
+      },
+      "icon.bin": {
+       "size": 32665,
+       "sha256": "8cc7c817a98917def72727985c4ddad82b85a87db9e53f96528db724cb9ad67e"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "0cb0a416c63d07c90b6115ac55423f0817466ab2cfadddf39e97202b5e1d5cd8"
+      }
+     },
+     "zip": {
+      "path": "apps/gamepad/gamepad-am175.zip",
+      "size": 38065,
+      "sha256": "2771fa0d0f0ec80533269eccc3aee0e87f0621d83fbfceea2a9812acbd3d0746"
+     }
+    },
+    "f318": {
+     "path": "apps/gamepad/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [
+      "hid"
+     ],
+     "bytes": 48168,
+     "ram": 47968,
+     "files": {
+      "manifest.txt": {
+       "size": 637,
+       "sha256": "14ac59ae7c8836aa7b5a2a15bf5632109b09e9d6251362f1366eb5d551ed8e75"
+      },
+      "app.elf": {
+       "size": 48168,
+       "sha256": "72f909d8286be3c4d115463f7ae4ec3b91b0fc9c52b0491ce4a048bd24349afd"
+      },
+      "icon.bin": {
+       "size": 32665,
+       "sha256": "8cc7c817a98917def72727985c4ddad82b85a87db9e53f96528db724cb9ad67e"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "3ed430034a379ba75bb2ed15a24e2929f978e1c9a0dc052f4e4aeee082629456"
+      }
+     },
+     "zip": {
+      "path": "apps/gamepad/gamepad-f318.zip",
+      "size": 38454,
+      "sha256": "86d937f2922f7770db19e6e3a69b83ab3db7755267a6201d8ba988b673b09402"
+     }
+    }
+   }
+  },
+  {
+   "id": "orbradar",
+   "name": "WIRELESS RADAR",
+   "ver": "1.0.0",
+   "code": 263582021,
+   "group": "UTIL",
+   "emoji": "📡",
+   "desc": "Item trackers (AirTag, Tile, SmartTag, Google tags), Bluetooth devices and Wi-Fi access points around you, on a radar that turns with you. Walk a short loop to place each one. Swipe for the list and for the layers to show. Is a tracker hidden on you or your car?",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/orbradar/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [
+      "ble.scan",
+      "wifi.scan"
+     ],
+     "bytes": 50784,
+     "ram": 111976,
+     "files": {
+      "manifest.txt": {
+       "size": 679,
+       "sha256": "f1137b19428ac9e9a607437e357c7419cf3cacbfa65d7700347445126362167b"
+      },
+      "app.elf": {
+       "size": 50784,
+       "sha256": "ccf7074bceaaa4f29434178a0e8717ae7ff3707573102d1301205f776023b831"
+      },
+      "icon.bin": {
+       "size": 73643,
+       "sha256": "ba61fb17aad1e591779b6554c8bf904dbb72579a52b0175ffc0804db3e8d7cf8"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "857f847abbb5ab2c5bc58d931ea03a0c20a36ee4626a55537f2047508acb681e"
+      }
+     },
+     "zip": {
+      "path": "apps/orbradar/orbradar-am175.zip",
+      "size": 56212,
+      "sha256": "f229f2732d773e0933bed9b89c72328d1332ed4ed3c7aae6b2abf4671f886c84"
+     }
+    },
+    "f318": {
+     "path": "apps/orbradar/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [
+      "ble.scan",
+      "wifi.scan"
+     ],
+     "bytes": 47084,
+     "ram": 108656,
+     "files": {
+      "manifest.txt": {
+       "size": 678,
+       "sha256": "fa7449d8aefc717e2e381dcbf65325b8ddaa58e653b829517c1f9a45a2fcf912"
+      },
+      "app.elf": {
+       "size": 47084,
+       "sha256": "8848c885b0ff3f3046e1cd384831621b77fa9e72b03e8684f21bc728e23badf9"
+      },
+      "icon.bin": {
+       "size": 73643,
+       "sha256": "ba61fb17aad1e591779b6554c8bf904dbb72579a52b0175ffc0804db3e8d7cf8"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "9c088e6916b39e2379f0de9cde633d05509562830c95144489bb330c390e3ae4"
+      }
+     },
+     "zip": {
+      "path": "apps/orbradar/orbradar-f318.zip",
+      "size": 55198,
+      "sha256": "9482fd12cd6fae1fdadcca2ac996d996a0ce1dd4215460db442bb14a280325e1"
+     }
+    }
+   }
+  },
+  {
+   "id": "pads",
+   "name": "PADS",
+   "ver": "1.0.0",
+   "code": 263582023,
+   "group": "GAMES",
+   "emoji": "🎛️",
+   "desc": "Chord pads with an arpeggiator, beats and an 8-bar sequencer. Hold a pad to play its chord, with many fingers at once. A colour strip sets the chord type, and sliders change cutoff, range, gate and mix. Tilt changes the sound. Export your loop.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/pads/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 29752,
+     "ram": 30388,
+     "files": {
+      "manifest.txt": {
+       "size": 622,
+       "sha256": "a55e817f2c4f3f198f2a0f39c60c47d58ce0d2709c09c7075439529a64a67057"
+      },
+      "app.elf": {
+       "size": 29752,
+       "sha256": "9464168463bdd8023024e7ecca2a5e132cd77f81ee76fe4b3c3a42f3943f4fde"
+      },
+      "icon.bin": {
+       "size": 39031,
+       "sha256": "47efcc977fd1c5d6ddc7f5c0e48aa3a251d4b5dd3461f13ca2d89473138e84e2"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "10f4739d85fb4ba9713bf87cf89c2f0a445811c980909b0dc98f918b641f91f0"
+      }
+     },
+     "zip": {
+      "path": "apps/pads/pads-am175.zip",
+      "size": 33788,
+      "sha256": "d2581c13ecb84e212c7054c80ca63fa832684a31c24719d1db2686a439892325"
+     }
+    },
+    "f318": {
+     "path": "apps/pads/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 30584,
+     "ram": 31056,
+     "files": {
+      "manifest.txt": {
+       "size": 621,
+       "sha256": "8e8fc3709aafc3a505ad97e0732ea635997cd31f08aa894f06dfa75848145406"
+      },
+      "app.elf": {
+       "size": 30584,
+       "sha256": "1cc7019e480f9c6833a5334d80e80b3adc03af69e6d6212bedc590f498fa2828"
+      },
+      "icon.bin": {
+       "size": 39031,
+       "sha256": "47efcc977fd1c5d6ddc7f5c0e48aa3a251d4b5dd3461f13ca2d89473138e84e2"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "4271ed9cb1398a9d129cdd6eaf5ee4568a2756a7186abb16c1debb3b1bfe401c"
+      }
+     },
+     "zip": {
+      "path": "apps/pads/pads-f318.zip",
+      "size": 34210,
+      "sha256": "7455c848181911a65b9d55854782508acaf22efb2d5d835244c1a55d83fc9a05"
+     }
+    }
+   }
+  },
+  {
+   "id": "pinball",
+   "name": "PINBALL",
+   "ver": "1.0.0",
+   "code": 263582023,
+   "group": "GAMES",
+   "emoji": "🕹️",
+   "desc": "A pinball table with ramps, bumpers, drop targets, multiball and missions. Touch the left half for the left flipper and the right half for the right flipper. Hold and release to launch. Knock on the board to nudge, but a third nudge is a tilt.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/pinball/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 42024,
+     "ram": 49740,
+     "files": {
+      "manifest.txt": {
+       "size": 630,
+       "sha256": "75138a1cb11fff0bd781e20dba621981ca25cb9fdf9d5263c80606274603f7ef"
+      },
+      "app.elf": {
+       "size": 42024,
+       "sha256": "5bad09fbb917e734cc35f5ce087e374ad0cca6b9ea7bf58751d8d14bb07d0e7c"
+      },
+      "icon.bin": {
+       "size": 55813,
+       "sha256": "33ee006fd249442cce6758e630e6d7b48e0a82db962dc94597fd2407d59d096e"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "8838beb2c5683ee512c2f2e2749b77aa93ad3d78b22c40b88a4a863e5ffd0841"
+      }
+     },
+     "zip": {
+      "path": "apps/pinball/pinball-am175.zip",
+      "size": 38482,
+      "sha256": "4583ecb96f549aa0df24bd856a6409d34d3d478ade7c3f0a27eef91664fb6572"
+     }
+    },
+    "f318": {
+     "path": "apps/pinball/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 42568,
+     "ram": 50128,
+     "files": {
+      "manifest.txt": {
+       "size": 629,
+       "sha256": "799af01a4a40d9bb4010e957c69d6ca4b5fa06200c1c1b2cec938dcef7ba634f"
+      },
+      "app.elf": {
+       "size": 42568,
+       "sha256": "d96414c43bd7a6a8a6d8c4150a23719121dc2bc59f2764b975558b2f5d9cfda5"
+      },
+      "icon.bin": {
+       "size": 55813,
+       "sha256": "33ee006fd249442cce6758e630e6d7b48e0a82db962dc94597fd2407d59d096e"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "d7acd54b97b5f4a694bbcca5991b91bda6e2c2cddd72aa9b49e9f409442edf4e"
+      }
+     },
+     "zip": {
+      "path": "apps/pinball/pinball-f318.zip",
+      "size": 38240,
+      "sha256": "3c350376a92478200b71717b7200ca069eacf6bb63781b25dbefeeef632a5481"
+     }
+    }
+   }
+  },
+  {
+   "id": "ringseq",
+   "name": "RING SEQUENCER",
+   "ver": "1.0.0",
+   "code": 263582022,
+   "group": "UTIL",
+   "emoji": "🎶",
+   "desc": "A beat and melody machine of glowing rings. Each ring is a track with its own step count, so 5 against 4 makes a polyrhythm. Euclid hits, turn a ring, notes in a key and a mode, swing, 8 pattern slots, a random variation and MIDI export.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/ringseq/am175/",
+     "abi": 1,
+     "rev": 42,
+     "perms": [],
+     "bytes": 67196,
+     "ram": 67028,
+     "files": {
+      "manifest.txt": {
+       "size": 633,
+       "sha256": "334baa52ddfda8a631458754a74064d2643fbdec4b7b8bc4b4f3d03307b4c8ce"
+      },
+      "app.elf": {
+       "size": 67196,
+       "sha256": "06eda7fd2f78b0908f82cb9569cfe2e3b22d78f2daf97e8a63cf3f61d4bc3cb4"
+      },
+      "icon.bin": {
+       "size": 43602,
+       "sha256": "061a71c3571ea6a6de6e7287a3d12d811f8cc6db9c243f3980a9b08f142ccd1b"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "f2e7e05c9020268486992caed9ba4f67d0ecf761b17164bbb089814c453e6a50"
+      }
+     },
+     "zip": {
+      "path": "apps/ringseq/ringseq-am175.zip",
+      "size": 51819,
+      "sha256": "abeeb3ba7922097faf556659f5f452d41bf881a36a7907750202d6d1501fb178"
+     }
+    },
+    "f318": {
+     "path": "apps/ringseq/f318/",
+     "abi": 1,
+     "rev": 42,
+     "perms": [],
+     "bytes": 67648,
+     "ram": 67392,
+     "files": {
+      "manifest.txt": {
+       "size": 632,
+       "sha256": "d172ea850fb195df4f32d4f0d7394c37f562739a14da488c5a7061bb214fe946"
+      },
+      "app.elf": {
+       "size": 67648,
+       "sha256": "7154bb92c4390e736de35255d47f0d2a1ca35e0d38ce725e31da34bddd014055"
+      },
+      "icon.bin": {
+       "size": 43602,
+       "sha256": "061a71c3571ea6a6de6e7287a3d12d811f8cc6db9c243f3980a9b08f142ccd1b"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "1d615818e7dc538183d3d1327a70d1ca830e9529e7722ad78eff817e02c68f8b"
+      }
+     },
+     "zip": {
+      "path": "apps/ringseq/ringseq-f318.zip",
+      "size": 52112,
+      "sha256": "47113b3d3d088cfe3da9aee0356bcdc25e962266c3c21702f7e3ec11e38bc6d6"
+     }
+    }
+   }
+  },
+  {
+   "id": "safe",
+   "name": "SAFE",
+   "ver": "1.0.0",
+   "code": 263582023,
+   "group": "GAMES",
+   "emoji": "🔐",
+   "desc": "A safe cracker. Lay the board flat on a table and turn it like a safe dial. You can also drag a finger round the dial, or turn the knob of a board that has one. Listen for the deep clunk near each number, then stop and hold still. Later safes add a time limit, a noise alarm and a guard.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/safe/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 33832,
+     "ram": 35352,
+     "files": {
+      "manifest.txt": {
+       "size": 662,
+       "sha256": "577ed818b87b30dbbce60742ed36a12ca487c004e30050576a860b0353d84fe6"
+      },
+      "app.elf": {
+       "size": 33832,
+       "sha256": "b1d20882583ef2709f7534b275a9a936c469041d7c8d387a0f362b687c2a6f9a"
+      },
+      "icon.bin": {
+       "size": 55502,
+       "sha256": "b880a91840ea290dc0b8fc9289d23e56e30a871455f1e30d4744fba4c8d15bf4"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "4d25b0d3560b3b35913451ad67dbcbcd3d9327e1a26feed79ffe0a0453e2b294"
+      }
+     },
+     "zip": {
+      "path": "apps/safe/safe-am175.zip",
+      "size": 43913,
+      "sha256": "09edd4f9477b12e6f315efc38ebba37189ff78079adcdd40f13032a326764169"
+     }
+    },
+    "f318": {
+     "path": "apps/safe/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 34224,
+     "ram": 33820,
+     "files": {
+      "manifest.txt": {
+       "size": 661,
+       "sha256": "b8e019c2ec2803964728829e5e50768ff3963e2ba05bfd56844876970a17f348"
+      },
+      "app.elf": {
+       "size": 34224,
+       "sha256": "7bc07f667e2c7a012229794c0921c307b6007a7ad1288eb85bf0fafd07af8e8a"
+      },
+      "icon.bin": {
+       "size": 55502,
+       "sha256": "b880a91840ea290dc0b8fc9289d23e56e30a871455f1e30d4744fba4c8d15bf4"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "a912ce55e1d50350a04da2feec89008622f47d297481589a1d9d551008ff017d"
+      }
+     },
+     "zip": {
+      "path": "apps/safe/safe-f318.zip",
+      "size": 42798,
+      "sha256": "19f779e1dd63c38d5b650d9b04af6ed0ac944d5cdad2f82a55b4b8dd16f2f18a"
+     }
+    }
+   }
+  },
+  {
+   "id": "studio",
+   "name": "STUDIO",
+   "ver": "1.0.0",
+   "code": 263582022,
+   "group": "UTIL",
+   "emoji": "🎹",
+   "desc": "A song sequencer with 6 tracks: drums, bass, chords, keys, lead and voice. 16 instruments, 8 patterns of 16 or 32 steps, a song chain, and voice samples that you record with the microphone. It saves 4 songs, exports, and loads MIDI files.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/studio/am175/",
+     "abi": 1,
+     "rev": 42,
+     "perms": [],
+     "bytes": 63032,
+     "ram": 66388,
+     "files": {
+      "manifest.txt": {
+       "size": 618,
+       "sha256": "0e2c3c21926a2f55aaca28b0b50f717ff43266252019426aeb53dd48f08aa21a"
+      },
+      "app.elf": {
+       "size": 63032,
+       "sha256": "87ec286f613c3e8f057fbe5a9135af43e234714610f16baa69dbb93eab9fdbcf"
+      },
+      "icon.bin": {
+       "size": 47076,
+       "sha256": "bc102993bfc0a1d609de183cbb74452b18d90a3f66fc849348be2b66d9745b64"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "5b2579736be174645b66e0e84b3bcf54c60d1791cd7ecb9a32d2ed4e696f5145"
+      }
+     },
+     "zip": {
+      "path": "apps/studio/studio-am175.zip",
+      "size": 46041,
+      "sha256": "b9d99ea4a7175f35c5891953670f2f4072d1b76788335020d7c775bd334ea995"
+     }
+    },
+    "f318": {
+     "path": "apps/studio/f318/",
+     "abi": 1,
+     "rev": 42,
+     "perms": [],
+     "bytes": 63768,
+     "ram": 67820,
+     "files": {
+      "manifest.txt": {
+       "size": 617,
+       "sha256": "3e2b54ea567fba6967f44248915c1680d5f31322e29740aa23d8831e02bc4c20"
+      },
+      "app.elf": {
+       "size": 63768,
+       "sha256": "63b81435ba4771f7103943a6da96a45cbf0e7467768122f95324ab6748f817e6"
+      },
+      "icon.bin": {
+       "size": 47076,
+       "sha256": "bc102993bfc0a1d609de183cbb74452b18d90a3f66fc849348be2b66d9745b64"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "c9490e455ee91445336fe0b80e08872a16f44eb83bdc45e5e75f6f56be5387f8"
+      }
+     },
+     "zip": {
+      "path": "apps/studio/studio-f318.zip",
+      "size": 46874,
+      "sha256": "7586f281ddb548cf8301263ae1cbc7cf9f3af3bbad93b3baf8a04f0b337d6cc4"
+     }
+    }
+   }
+  },
+  {
+   "id": "weather",
+   "name": "WEATHER",
+   "ver": "1.0.0",
+   "code": 263582022,
+   "group": "UTIL",
+   "emoji": "🌤️",
+   "desc": "Weather with a live sky: its colours follow the sun and the clouds of your place. It shows the weather now, the next 24 hours and 10 days, rain in the next 4 hours, wind, UV and air quality. Up to 8 places. Needs the internet.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/weather/am175/",
+     "abi": 1,
+     "rev": 43,
+     "perms": [
+      "net"
+     ],
+     "bytes": 351120,
+     "ram": 406000,
+     "files": {
+      "manifest.txt": {
+       "size": 623,
+       "sha256": "950b3d8b5b81dc1681cd92ede2278ba872dddfaed70d041a05dbd302c44fde80"
+      },
+      "app.elf": {
+       "size": 351120,
+       "sha256": "ce4f8d1315a659f339530ece8ccae243fa1572ee1e12daaab6b79729f632c511"
+      },
+      "icon.bin": {
+       "size": 29564,
+       "sha256": "cb44731b7817cea68e6b5c34600de36e7ca27632b44def9e8fd79982b92ac5ca"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "ea0cd8dc73de5d273da2b6590d108db19dd48a8c8320c7f9c012e62ec20df178"
+      }
+     },
+     "zip": {
+      "path": "apps/weather/weather-am175.zip",
+      "size": 166714,
+      "sha256": "764b955c75ce486b1c4b2bbc58bb65c4787b47db3a207573aba78a449a6a3629"
+     }
+    },
+    "f318": {
+     "path": "apps/weather/f318/",
+     "abi": 1,
+     "rev": 43,
+     "perms": [
+      "net"
+     ],
+     "bytes": 353592,
+     "ram": 408224,
+     "files": {
+      "manifest.txt": {
+       "size": 622,
+       "sha256": "14e53d571b0b5f501830743ed50eecbd9e33318b890af2b6dca056a8a408bc8d"
+      },
+      "app.elf": {
+       "size": 353592,
+       "sha256": "8416fead16174face24e398c1b4dde65b3e58842b4fab3bcd13d7a2011bb6bcc"
+      },
+      "icon.bin": {
+       "size": 29564,
+       "sha256": "cb44731b7817cea68e6b5c34600de36e7ca27632b44def9e8fd79982b92ac5ca"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "55ba7bd8075ec7d4205f45c15418f4109772d92517fb16159a8aea5e48f690bb"
+      }
+     },
+     "zip": {
+      "path": "apps/weather/weather-f318.zip",
+      "size": 168011,
+      "sha256": "9e55f12045d21d378add5deaada17011dae2f75b29cc4735a29dd8295aa0bb91"
+     }
+    }
+   }
+  }
+ ]
+}
