@@ -1,4 +1,4 @@
-ver=DEV-261225170641-3088fdab
-file=am175-DEV-261225170641-3088fdab.bin
-size=3093088
-notes=Updates without a computer; SAFE MODE in the menu brings your apps back
+ver=DEV-261225172620-daeeaa6c
+file=am175-DEV-261225172620-daeeaa6c.bin
+size=3093344
+notes=Updates with no computer and live progress in the iPhone app; no restart during an update; right battery percent
