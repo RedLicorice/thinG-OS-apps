@@ -1,0 +1,4 @@
+ver=DEV-261225170711-b576f344
+file=f318-DEV-261225170711-b576f344.bin
+size=3881792
+notes=No restart during an update; the battery percent is right; updates without a computer
