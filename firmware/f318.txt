@@ -1,4 +1,4 @@
-ver=DEV-261225170711-b576f344
-file=f318-DEV-261225170711-b576f344.bin
-size=3881792
-notes=No restart during an update; the battery percent is right; updates without a computer
+ver=DEV-261225172656-c1f8470b
+file=f318-DEV-261225172656-c1f8470b.bin
+size=3882032
+notes=Updates with no computer and live progress in the iPhone app; no restart during an update; right battery percent
