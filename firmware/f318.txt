@@ -1,4 +1,4 @@
-ver=DEV-261226024652-09189f92
-file=f318-DEV-261226024652-09189f92.bin
-size=3883680
-notes=The store works well over the iPhone: a download goes on after a lost link, and the Bluetooth link is fast also in a noisy place. A fix for a rare restart at the start.
+ver=DEV-261226135304-b149a5db
+file=f318-DEV-261226135304-b149a5db.bin
+size=3897296
+notes=The battery lasts longer and calibrates itself; the theme LCD NIGHT; a face with the load of your computer
