@@ -1,4 +1,4 @@
-ver=DEV-261226154040-acd69c56
-file=f318-DEV-261226154040-acd69c56.bin
-size=3897552
-notes=On a charger the knob stays awake, so the computer always reaches it; no WiFi stops on the battery; the theme LCD NIGHT; a face with the load of your computer; a better crash report
+ver=DEV-261226180807-ec910aaf
+file=f318-DEV-261226180807-ec910aaf.bin
+size=3894112
+notes=No more freezes during updates; WiFi joins again faster; the iPhone link rests with the screen off on the battery
