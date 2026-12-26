@@ -1,4 +1,4 @@
-ver=DEV-261225172620-daeeaa6c
-file=am175-DEV-261225172620-daeeaa6c.bin
-size=3093344
-notes=Updates with no computer and live progress in the iPhone app; no restart during an update; right battery percent
+ver=DEV-261226024620-9ca2e71a
+file=am175-DEV-261226024620-9ca2e71a.bin
+size=3094848
+notes=The store works well over the iPhone: a download goes on after a lost link, and the Bluetooth link is fast also in a noisy place. A fix for a rare restart at the start.
