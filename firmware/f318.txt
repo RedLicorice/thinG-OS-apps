@@ -1,4 +1,4 @@
-ver=DEV-261226141912-c64f4750
-file=f318-DEV-261226141912-c64f4750.bin
-size=3897296
-notes=The WiFi stays on also on the battery; the battery lasts longer and calibrates itself; the theme LCD NIGHT; a face with the load of your computer
+ver=DEV-261226150312-34675842
+file=f318-DEV-261226150312-34675842.bin
+size=3897408
+notes=On a charger the knob stays awake, so the computer always reaches it; no WiFi stops on the battery; the theme LCD NIGHT; a face with the load of your computer
