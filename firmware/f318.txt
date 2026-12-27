@@ -1,4 +1,4 @@
-ver=DEV-261226180807-ec910aaf
-file=f318-DEV-261226180807-ec910aaf.bin
-size=3894112
-notes=No more freezes during updates; WiFi joins again faster; the iPhone link rests with the screen off on the battery
+ver=DEV-261227005136-f9f99aaa
+file=f318-DEV-261227005136-f9f99aaa.bin
+size=3913120
+notes=Longer battery life with the screen off; no more crash or refused update
