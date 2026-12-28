@@ -1,0 +1,27 @@
+{
+ "tfn_app": 1,
+ "name": "PING",
+ "sym": "app_ping",
+ "group": "UTIL",
+ "emoji": "🛎️",
+ "new": true,
+ "srcs": [
+  "app_ping.c",
+  "ping_mcp.c"
+ ],
+ "watch": {
+  "srcs": [
+   "ping_watch.c",
+   "ping_mcp.c"
+  ],
+  "sym": "watch_ping",
+  "every": 60
+ },
+ "kinds": [
+  "am175",
+  "f318"
+ ],
+ "store": {
+  "en": "Your coding agents can reach you: Claude Code, OpenCode and any other MCP client show a short message or ask you a question, and you answer on the board. Works with the screen off too. Connect them from APPS on the page of the board, with a key of your own."
+ }
+}
