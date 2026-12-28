@@ -28,6 +28,9 @@ claude mcp add --transport http --scope user ping http://<board>/x/ping --header
 opencode mcp add ping --global --url http://<board>/x/ping --header "Authorization=Bearer <key>"
 ```
 
+The skill [using-ping](../skills/using-ping/SKILL.md) tells an agent when to call you and how. Install it with
+`npx skills add RedLicorice/thinG-OS-apps`, or copy its folder into `~/.claude/skills/` (Claude Code and OpenCode read it).
+
 NEW KEY makes another key: the old one stops at once. SETUP > NOTIFICATIONS > PING SERVICE stops the server.
 
 ## On the board
