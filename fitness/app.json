@@ -1,0 +1,13 @@
+{
+ "tfn_app": 1,
+ "name": "FITNESS",
+ "sym": "app_fitness",
+ "group": "UTIL",
+ "emoji": "💪",
+ "new": true,
+ "srcs": [
+  "app_fitness.c",
+  "workout.c",
+  "reps.c"
+ ]
+}
