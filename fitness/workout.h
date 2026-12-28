@@ -34,6 +34,8 @@ typedef struct {
     wo_set_t set[WO_SETS];
     int sets;
     bool walking;
+    bool manual;     // the user taps the repetitions (workout_tap): no samples
+    int64_t tap_at;  // ms: the last tap
     // the samples since the start of the set, or the last seconds while no set runs
     float (*buf)[3];  // REPS_MAX
     float *work;      // 3 * REPS_MAX
@@ -50,5 +52,7 @@ typedef struct {
 void workout_start(workout_t *w, float (*buf)[3], float *work, uint32_t steps);
 // one sample (REPS_HZ a second): the acceleration with the gravity (g), the step counter of the board
 wo_ev_t workout_feed(workout_t *w, const float a[3], uint32_t steps, int64_t now_ms);
-// end the set that runs (the user stops the workout)
+// MANUAL: one more repetition (d = 1; it starts a set), or one less
+void workout_tap(workout_t *w, int d, int64_t now_ms);
+// ends an open set, at its last repetition
 void workout_end_set(workout_t *w, int64_t now_ms);

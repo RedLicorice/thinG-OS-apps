@@ -4,14 +4,14 @@
 
 #include <stdbool.h>
 
-#define REPS_HZ  25                // the samples a second (the motion sensor with the screen off gives no more)
-#define REPS_MAX (120 * REPS_HZ)   // the longest set, samples
+#define REPS_HZ  25               // the samples a second (the motion sensor with the screen off gives no more)
+#define REPS_MAX (120 * REPS_HZ)  // the longest set, samples
 
 typedef struct {
-    int count;       // the repetitions in the window
-    int first, last; // the samples of the first and the last one
-    float period;    // samples for one repetition
-    float quality;   // 0..1: how much the movement repeats itself (its autocorrelation at one period)
+    int count;        // the repetitions in the window
+    int first, last;  // the samples of the first and the last one
+    float period;     // samples for one repetition
+    float quality;    // 0..1: how much the movement repeats itself (its autocorrelation at one period)
 } reps_t;
 
 // Count the repetitions in the n samples at a (the acceleration with the gravity, in g, three axes). work: 3 * n floats.

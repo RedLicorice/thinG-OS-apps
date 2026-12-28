@@ -7,7 +7,11 @@
  "new": true,
  "srcs": [
   "app_fitness.c",
+  "circuit.c",
   "workout.c",
   "reps.c"
- ]
+ ],
+ "store": {
+  "en": "Counts your reps from your pocket and times your rests. AUTO finds squats, pull-ups, dips and push-ups by itself. MANUAL: tap each rep. CIRCUIT: set the stations, the work and the rest time, and it runs the clock with sounds."
+ }
 }

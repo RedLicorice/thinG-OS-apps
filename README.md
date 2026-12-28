@@ -5,6 +5,7 @@ submodule `apps_gos/`. The apps that come from TFN OS are in `apps/` of the syst
 
 | Folder | App | |
 |---|---|---|
+| [`fitness`](fitness/app_fitness.c) | FITNESS | Counts the reps of a bodyweight workout from a pocket (or by taps), times the rests, and runs a circuit |
 | [`orbradar`](orbradar/README.md) | WIRELESS RADAR | The trackers, the Bluetooth devices and the Wi-Fi networks near you, on a round radar |
 
 ## The app store

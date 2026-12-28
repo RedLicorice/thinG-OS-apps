@@ -2,8 +2,13 @@
 // and runs the rest timer between the sets. The user pushes GO once: the sets and the rests come from the motion
 // (workout.c, reps.c), and the sounds tell what the board sees, so it stays in the pocket.
 //
-// THE POCKET. The screen goes off after 10 s and a movement does not wake it (app_screen_pocket); update() runs on
+// THE POCKET (AUTO). The screen goes off after 10 s and a movement does not wake it (app_screen_pocket); update() runs on
 // (app_t.background). A leg can touch the screen: while a workout runs, only a hold of 1.2 s opens the buttons.
+//
+// MANUAL (a choice on the first page): the user taps each repetition and the end of the set; the rest timer is the same.
+//
+// CIRCUIT: stations with a time of work and a time to go to the next one, round and round (circuit.c). The screen stays
+// on.
 //
 // THE RECORDING. Each workout writes its motion into /data/fitness/w<0..4>.bin (25 samples a second, about 0.7 MB an
 // hour, the newest five): tests/test_reps.c counts it again on the PC, to make the counter better.
@@ -23,6 +28,7 @@
 #include "tfn/storage.h"
 #include "tfn/sysui.h"
 #include "tficon/tficon.h"
+#include "circuit.h"
 #include "workout.h"
 
 #define PI_F      3.14159265f
@@ -32,11 +38,19 @@
 #define HOLD_MS   1200
 #define OPEN_MS   6000
 #define POCKET_MS 10000
+#define TAP_ON_MS 180000  // MANUAL: the screen stays on for so long after the last tap of a set
 
 enum {
     PG_HOME,
     PG_RUN,
-    PG_DONE
+    PG_DONE,
+    PG_SETUP  // the circuit
+};
+enum {
+    MODE_AUTO,
+    MODE_MANUAL,
+    MODE_CIRCUIT,
+    MODES
 };
 enum {
     REC_MINUS = 4,  // (1..3: wo_ev_t)
@@ -53,13 +67,34 @@ static workout_t W;
 static float s_buf[REPS_MAX][3], s_work[3 * REPS_MAX];
 static int64_t s_now, s_next, s_begin, s_end, s_down, s_open;  // ms
 static int s_rest;                                             // the rest that the user wants, s
-static int s_said;                                             // the rest sounds that played: 1 = 10 s left, 2 = over
+static int s_mode;                                             // MODE_*
+static circuit_t C;
+static int s_first;  // the first station of the circuit
+static int s_said;   // the rest sounds that played: 1 = 10 s left, 2 = over
 static rec_t s_rec[20 * REPS_HZ];
 static int s_rec_n;
 static char s_file[40];
 
 static const int RESTS[] = {60, 90, 120, 180, 240};
 #define N_RESTS ((int)(sizeof RESTS / sizeof RESTS[0]))
+
+// the rows of the set-up of a circuit
+static const struct {
+    const char *name, *key;
+    int *v, step, min, max, def;
+} ROWS[] = {
+        {"STATIONS", "fitness_ci_n", &C.stations, 1, 2, 20, 4},
+        {"WORK", "fitness_ci_work", &C.work_s, 5, 5, 600, 45},
+        {"REST", "fitness_ci_rest", &C.rest_s, 5, 0, 600, 15},
+        {"START AT", "fitness_ci_at", &s_first, 1, 1, 20, 1},
+};
+#define N_ROWS   ((int)(sizeof ROWS / sizeof ROWS[0]))
+#define ROW_Y(i) (gfx_w / 2 - 126 + (i) * 64)
+
+static bool manual(void)
+{
+    return s_mode == MODE_MANUAL;
+}
 
 // ---------------------------------------------------------------- the files
 static void rec_flush(void)
@@ -155,22 +190,30 @@ static void sample(float a[3])
     a[2] = gz - lz;
 }
 
-static const tune_note_t T_SET[] = {{0, 70, 76, 0, W_TRI, 100}, {90, 70, 76, 0, W_TRI, 100}, {180, 120, 83, 0, W_TRI, 100}};
+static const tune_note_t T_SET[] = {
+        {0, 70, 76, 0, W_TRI, 100}, {90, 70, 76, 0, W_TRI, 100}, {180, 120, 83, 0, W_TRI, 100}};
 static const tune_note_t T_END[] = {{0, 160, 79, 0, W_TRI, 100}, {180, 300, 72, 0, W_TRI, 100}};
 static const tune_note_t T_SOON[] = {{0, 120, 74, 0, W_TRI, 100}, {200, 120, 74, 0, W_TRI, 100}};
-static const tune_note_t T_OVER[] = {{0, 180, 72, 0, W_TRI, 100},   {200, 180, 76, 0, W_TRI, 100},
-                                     {400, 180, 79, 0, W_TRI, 100}, {600, 500, 84, 0, W_TRI, 100}};
+static const tune_note_t T_OVER[] = {{0, 180, 72, 0, W_TRI, 100},
+                                     {200, 180, 76, 0, W_TRI, 100},
+                                     {400, 180, 79, 0, W_TRI, 100},
+                                     {600, 500, 84, 0, W_TRI, 100}};
 #define TUNE(t) audio_tune(t, (int)(sizeof t / sizeof t[0]))
 
 static void go(void)
 {
     workout_start(&W, s_buf, s_work, imu_steps());
+    W.manual = manual();
     s_begin = s_next = s_now;
     s_open = s_down = 0;
     s_said = 0;
-    rec_start();
+    if (s_mode == MODE_CIRCUIT) {
+        circuit_start(&C, s_first, s_now);
+    } else {
+        rec_start();
+    }
     s_page = PG_RUN;
-    app_screen_pocket(POCKET_MS);
+    app_screen_pocket(s_mode == MODE_AUTO ? POCKET_MS : 0);
     TUNE(T_SET);
 }
 
@@ -196,20 +239,71 @@ static void correct(int d)  // the user corrects the last set
     }
 }
 
+static void rep_sound(void)  // (each fifth one is higher)
+{
+    const bool five = W.count % 5 == 0;
+    sfx_tone(five ? 1900 : 1300, five ? 1900 : 1300, five ? 140 : 60, W_TRI, 220);
+}
+
+// MANUAL: the user taps a repetition (it goes into the recording too: the true count of the movement)
+static void tap_rep(int d)
+{
+    const int had = W.state == WO_SET ? W.count : 0;
+    workout_tap(&W, d, s_now);
+    if (W.count == had) {
+        return;
+    }
+    float a[3];
+    sample(a);
+    rec_put(a, imu_steps(), d > 0 ? WO_EV_REP : REC_MINUS);
+    d > 0 ? rep_sound() : sfx_tone(600, 600, 40, W_SINE, 90);
+}
+
+static void set_done(void)
+{
+    workout_end_set(&W, s_now);
+    float a[3];
+    sample(a);
+    rec_put(a, imu_steps(), WO_EV_END);
+    s_said = 0;
+    TUNE(T_END);
+}
+
 static int rest_secs(void)
 {
     return (int)((s_now - W.rest_at) / 1000);
 }
 
+static void circuit_run(void)
+{
+    switch (circuit_step(&C, s_now)) {
+    case CI_EV_WORK:
+        TUNE(T_OVER);
+        break;
+    case CI_EV_REST:
+        TUNE(T_END);
+        break;
+    case CI_EV_TICK:
+        sfx_tone(1000, 1000, 80, W_TRI, 220);
+        break;
+    default:
+        break;
+    }
+}
+
 static void run_step(void)
 {
+    if (s_mode == MODE_CIRCUIT) {
+        circuit_run();
+        return;
+    }
     if (s_now - s_next > 400) {
         s_next = s_now;  // (a long stop, for example a write into the flash: no wrong samples in a row)
     }
     while (s_now >= s_next) {
         float a[3];
         sample(a);
-        const wo_ev_t ev = workout_feed(&W, a, imu_steps(), s_next);
+        const wo_ev_t ev = manual() ? WO_EV_NONE : workout_feed(&W, a, imu_steps(), s_next);
         rec_put(a, imu_steps(), ev);
         s_next += SAMPLE_MS;
         switch (ev) {
@@ -217,7 +311,7 @@ static void run_step(void)
             TUNE(T_SET);
             break;
         case WO_EV_REP:
-            sfx_tone(W.count % 5 ? 1300 : 1900, W.count % 5 ? 1300 : 1900, W.count % 5 ? 60 : 140, W_TRI, 220);
+            rep_sound();
             break;
         case WO_EV_END:
             s_said = 0;
@@ -252,7 +346,8 @@ static void run_step(void)
 static void digit(float x, float y, float w, float h, float t, int d, uint16_t c)
 {
     static const uint8_t ON[10] = {0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f};
-    static const float L[7][4] = {{0, 0, 1, 0}, {1, 0, 1, 1}, {1, 1, 1, 2}, {0, 2, 1, 2}, {0, 1, 0, 2}, {0, 0, 0, 1}, {0, 1, 1, 1}};
+    static const float L[7][4] = {{0, 0, 1, 0}, {1, 0, 1, 1}, {1, 1, 1, 2}, {0, 2, 1, 2},
+                                  {0, 1, 0, 2}, {0, 0, 0, 1}, {0, 1, 1, 1}};
     for (int i = 0; i < 7; i++) {
         if (ON[d] >> i & 1) {
             tfd_line(x + L[i][0] * w, y + L[i][1] * h / 2, x + L[i][2] * w, y + L[i][3] * h / 2, t, c, 256);
@@ -310,6 +405,23 @@ static int total(void)
     return n;
 }
 
+static void minus(int x, int y)
+{
+    tfd_disc(x, y, 28, C_TRACK, 256);
+    tfd_line(x - 11, y, x + 11, y, 5, C_TEXT, 256);
+}
+
+static void plus(int x, int y)
+{
+    minus(x, y);
+    tfd_line(x, y - 11, x, y + 11, 5, C_TEXT, 256);
+}
+
+static bool buttons(void)  // the buttons of a workout show: in MANUAL always (no pocket), else after a hold
+{
+    return manual() || s_now < s_open;
+}
+
 static void draw_home(void)
 {
     const int c = gfx_w / 2;
@@ -319,17 +431,63 @@ static void draw_home(void)
     tfd_disc(c, c - 10, 86, C_SET, 256);
     line(c + 2, &MF_N34, "GO", C_BG);
     mmss(t, sizeof t, s_rest);
-    snprintf(b, sizeof b, "REST %s", t);
-    tfd_rrect(c - 88, c + 100, 176, 52, 26, C_TRACK, 256);
-    line(c + 134, &MF_N24, b, C_REST);
-    line(c + 180, &MF_N16, audio_muted() ? "THE SOUND IS OFF" : "THEN POCKET IT", audio_muted() ? C_STOP : C_DIM);
+    static const char *const MODE_NAME[MODES] = {"AUTO", "MANUAL", "CIRCUIT"};
+    const bool ci = s_mode == MODE_CIRCUIT;
+    snprintf(b, sizeof b, ci ? "SET UP" : "REST %s", t);
+    tfd_rrect(c - 156, c + 92, 150, 48, 24, C_TRACK, 256);
+    mf_text_c(&MF_N20, c - 81, c + 123, MODE_NAME[s_mode], C_SET, 255, 1);
+    tfd_rrect(c + 6, c + 92, 150, 48, 24, C_TRACK, 256);
+    mf_text_c(&MF_N20, c + 81, c + 123, b, C_REST, 255, 1);
+    snprintf(b, sizeof b, "%d STATIONS %d / %d S", C.stations, C.work_s, C.rest_s);
+    const char *hint = ci ? b : manual() ? "TAP EACH REP" : "THEN POCKET IT";
+    line(c + 178, &MF_N16, audio_muted() ? "THE SOUND IS OFF" : hint, audio_muted() ? C_STOP : C_DIM);
+}
+
+static void draw_setup(void)
+{
+    const int c = gfx_w / 2;
+    char b[40], t[12];
+    for (int i = 0; i < N_ROWS; i++) {
+        const int y = ROW_Y(i), v = *ROWS[i].v;
+        if (ROWS[i].step == 1) {
+            snprintf(t, sizeof t, "%d", v);
+        } else {
+            mmss(t, sizeof t, v);
+        }
+        snprintf(b, sizeof b, "%s %s", ROWS[i].name, t);
+        line(y + 9, &MF_N24, b, C_TEXT);
+        minus(c - 132, y);
+        plus(c + 132, y);
+    }
+    tfd_rrect(c - 60, c + 124, 120, 52, 26, C_SET, 256);
+    line(c + 159, &MF_N24, "OK", C_BG);
+}
+
+static void draw_circuit(void)
+{
+    static const char *const NAME[] = {"GET READY", "WORK", "REST"};
+    const int c = gfx_w / 2;
+    const uint16_t col = C.phase == CI_WORK ? C_SET : C_REST;
+    char b[48];
+    dial((float)(C.end - s_now) / (1000.0f * (float)circuit_len(&C)), col);
+    line(c - 126, &MF_N24, NAME[C.phase], col);
+    mmss(b, sizeof b, circuit_left(&C, s_now));
+    big(b, c, c - 92, 104, C_TEXT);
+    if (C.phase == CI_WORK) {
+        snprintf(b, sizeof b, "STATION %d OF %d", C.at, C.stations);
+    } else {
+        snprintf(b, sizeof b, "GO TO STATION %d", C.at);
+    }
+    line(c + 62, &MF_N24, b, C_TEXT);
 }
 
 static void draw_run(void)
 {
     const int c = gfx_w / 2;
     char b[48], t[12];
-    if (W.state == WO_REST) {
+    if (s_mode == MODE_CIRCUIT) {
+        draw_circuit();
+    } else if (W.state == WO_REST) {
         const int s = rest_secs();
         const wo_set_t *l = &W.set[W.sets - 1];
         dial(1 - (float)(s_now - W.rest_at) / (1000.0f * (float)s_rest), s < s_rest ? C_REST : C_SET);
@@ -346,22 +504,24 @@ static void draw_run(void)
             snprintf(b, sizeof b, "%d", W.count);
             big(b, c, c - 92, 136, C_TEXT);
         } else {
-            line(c - 24, &MF_N28, "START WHEN", C_TEXT);
-            line(c + 14, &MF_N28, "YOU ARE READY", C_TEXT);
-            line(c + 58, &MF_N20, "IT COUNTS FROM REP 3", C_DIM);
+            line(c - 24, &MF_N28, manual() ? "TAP FOR" : "START WHEN", C_TEXT);
+            line(c + 14, &MF_N28, manual() ? "EACH REP" : "YOU ARE READY", C_TEXT);
+            line(c + 58, &MF_N20, manual() ? "" : "IT COUNTS FROM REP 3", C_DIM);
         }
     }
-    if (s_now < s_open) {
-        const bool fix = W.state == WO_REST;
-        if (fix) {
-            tfd_disc(c - 124, c + 112, 34, C_TRACK, 256);
-            tfd_disc(c + 124, c + 112, 34, C_TRACK, 256);
-            tfd_line(c - 136, c + 112, c - 112, c + 112, 5, C_TEXT, 256);
-            tfd_line(c + 112, c + 112, c + 136, c + 112, 5, C_TEXT, 256);
-            tfd_line(c + 124, c + 100, c + 124, c + 124, 5, C_TEXT, 256);
+    if (buttons()) {
+        const bool set = W.state == WO_SET;
+        if (W.state != WO_WAIT) {
+            minus(c - 124, c + 112);
+            if (!set) {
+                plus(c + 124, c + 112);
+            }
         }
-        tfd_rrect(c - 74, c + 84, 148, 58, 29, C_STOP, 256);
-        line(c + 122, &MF_N24, "FINISH", C_BG);
+        tfd_rrect(c - 74, c + 84, 148, 58, 29, set ? C_REST : C_STOP, 256);
+        line(c + 122, &MF_N24, set ? "REST" : "FINISH", C_BG);
+        if (manual() && W.state == WO_REST) {
+            line(c + 172, &MF_N16, "TAP: NEXT SET", C_DIM);
+        }
         return;
     }
     const float hold = s_down ? (float)(s_now - s_down) / HOLD_MS : 0;
@@ -371,8 +531,12 @@ static void draw_run(void)
     } else {
         line(c + 114, &MF_N16, "HOLD FOR THE BUTTONS", C_DIM);
     }
-    mmss(t, sizeof t, (int)((s_now - s_begin) / 1000));
-    line(c + 166, &MF_N20, t, C_DIM);
+    if (s_mode == MODE_CIRCUIT) {
+        snprintf(b, sizeof b, "ROUND %d", C.done / C.stations + 1);
+    } else {
+        mmss(b, sizeof b, (int)((s_now - s_begin) / 1000));
+    }
+    line(c + 166, &MF_N20, b, C_DIM);
 }
 
 static void draw_done(void)
@@ -381,10 +545,15 @@ static void draw_done(void)
     char b[64], t[12];
     dial(1, C_SET);
     line(c - 142, &MF_N24, "DONE", C_SET);
-    snprintf(b, sizeof b, "%d", total());
+    const bool ci = s_mode == MODE_CIRCUIT;
+    snprintf(b, sizeof b, "%d", ci ? C.done : total());
     big(b, c, c - 116, 84, C_TEXT);
     mmss(t, sizeof t, (int)((s_end - s_begin) / 1000));
-    snprintf(b, sizeof b, "REPS IN %d SETS, %s", W.sets, t);
+    if (ci) {
+        snprintf(b, sizeof b, "STATIONS, %d ROUNDS, %s", C.done / C.stations, t);
+    } else {
+        snprintf(b, sizeof b, "REPS IN %d SETS, %s", W.sets, t);
+    }
     line(c + 8, &MF_N20, b, C_DIM);
     int y = c + 48, k = W.sets > 24 ? W.sets - 24 : 0;  // the sets, eight in a line
     for (; k < W.sets; y += 34) {
@@ -403,7 +572,7 @@ static void render(int64_t now)
     tfd_screen();
     tfd_noclip();
     gfx_fill(C_BG);
-    s_page == PG_HOME ? draw_home() : s_page == PG_RUN ? draw_run() : draw_done();
+    s_page == PG_HOME ? draw_home() : s_page == PG_RUN ? draw_run() : s_page == PG_SETUP ? draw_setup() : draw_done();
 }
 
 // ---------------------------------------------------------------- the app
@@ -412,17 +581,47 @@ static bool near_to(const input_event_t *ev, int x, int y, int rx, int ry)
     return abs(ev->x - x) <= rx && abs(ev->y - y) <= ry;
 }
 
+static void setup_tap(const input_event_t *ev)
+{
+    const int c = gfx_w / 2;
+    if (near_to(ev, c, c + 150, 70, 32)) {
+        for (int i = 0; i < N_ROWS; i++) {
+            store_set(ROWS[i].key, (uint32_t)*ROWS[i].v);
+        }
+        s_page = PG_HOME;
+        return;
+    }
+    for (int i = 0; i < N_ROWS; i++) {
+        if (abs(ev->y - ROW_Y(i)) <= 32 && abs(ev->x - c) > 90) {
+            const int v = *ROWS[i].v + (ev->x < c ? -ROWS[i].step : ROWS[i].step);
+            *ROWS[i].v = v < ROWS[i].min ? ROWS[i].min : v > ROWS[i].max ? ROWS[i].max : v;
+            s_first = s_first > C.stations ? C.stations : s_first;
+            sfx_tone(900, 900, 30, W_SINE, 90);
+        }
+    }
+}
+
 static void input(const input_event_t *ev)
 {
     const int c = gfx_w / 2;
     if (s_page == PG_RUN) {
-        if (ev->kind == IN_DOWN) {
+        const bool low = ev->y > c + 72;  // (the row of the buttons)
+        if (ev->kind == IN_DOWN && manual()) {
+            if (!low &&
+                ev->y > c - 165) {  // (at the finger down: fast. The top edge is the pull of the settings panel)
+                tap_rep(1);
+            }
+        } else if (ev->kind == IN_DOWN) {
             s_down = s_now ? s_now : 1;
         } else if (ev->kind == IN_UP) {
             s_down = 0;
-        } else if (ev->kind == IN_TAP && s_now < s_open) {
+        } else if (ev->kind == IN_TAP && buttons()) {
             if (near_to(ev, c, c + 113, 74, 34)) {
-                stop();
+                manual() && W.state == WO_SET ? set_done() : stop();
+            } else if (W.state == WO_SET) {
+                if (manual() && near_to(ev, c - 124, c + 112, 44, 44)) {
+                    tap_rep(-1);
+                }
             } else if (near_to(ev, c - 124, c + 112, 44, 44)) {
                 correct(-1);
                 s_open = s_now + OPEN_MS;
@@ -438,9 +637,16 @@ static void input(const input_event_t *ev)
     }
     if (s_page == PG_DONE) {
         s_page = PG_HOME;
+    } else if (s_page == PG_SETUP) {
+        setup_tap(ev);
     } else if (near_to(ev, c, c - 10, 92, 92)) {
         go();
-    } else if (near_to(ev, c, c + 126, 96, 32)) {
+    } else if (near_to(ev, c - 81, c + 116, 78, 32)) {
+        s_mode = (s_mode + 1) % MODES;
+        store_set("fitness_mode", (uint32_t)s_mode);
+    } else if (near_to(ev, c + 81, c + 116, 78, 32) && s_mode == MODE_CIRCUIT) {
+        s_page = PG_SETUP;
+    } else if (near_to(ev, c + 81, c + 116, 78, 32)) {
         int k = 0;
         while (k < N_RESTS && RESTS[k] != s_rest) {
             k++;
@@ -468,6 +674,11 @@ static void enter(int64_t now)
     s_now = now;
     s_page = PG_HOME;
     s_rest = (int)store_get("fitness_rest", 90);
+    s_mode = (int)store_get("fitness_mode", MODE_AUTO) % MODES;
+    for (int i = 0; i < N_ROWS; i++) {
+        *ROWS[i].v = (int)store_get(ROWS[i].key, (uint32_t)ROWS[i].def);
+    }
+    s_first = s_first > C.stations ? 1 : s_first;
     sysui_panel_items(NULL);
 }
 
@@ -481,6 +692,14 @@ static void leave(void)
 static bool background(void)
 {
     return s_page == PG_RUN;
+}
+
+static bool keep_on(void)
+{
+    if (s_page != PG_RUN) {
+        return false;
+    }
+    return s_mode == MODE_CIRCUIT || (manual() && W.state == WO_SET && s_now - W.tap_at < TAP_ON_MS);
 }
 
 // the icon: a pull-up bar with a body that goes up and down
@@ -516,4 +735,5 @@ const app_t app_fitness = {
         .render = render,
         .draw_icon = icon,
         .background = background,
+        .keep_on = keep_on,
 };

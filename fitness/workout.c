@@ -43,14 +43,8 @@ static bool alike(const workout_t *w, const reps_t *r)
     return r->count >= START_N && r->count * 5 >= w->count * 4 && r->period < 1.5f * w->period;
 }
 
-static void finish(workout_t *w, int n, int64_t now)
+static void save(workout_t *w, int count, int64_t end)  // the set is over
 {
-    // count again up to a little after the last repetition: the movement after a set would spoil it
-    const int to = w->last + (int)w->period;
-    const reps_t r = reps_count(w->buf, to < n ? to : n, w->work);
-    const bool good = alike(w, &r);
-    const int count = good ? r.count : w->count, last = good ? r.last : w->last;
-    const int64_t end = now - (int64_t)(w->n - last) * 1000 / REPS_HZ;
     if (w->sets < WO_SETS) {
         w->set[w->sets++] = (wo_set_t){
                 .reps = (uint16_t)count,
@@ -64,10 +58,36 @@ static void finish(workout_t *w, int n, int64_t now)
     w->n = 0;
 }
 
+static void finish(workout_t *w, int n, int64_t now)
+{
+    // count again up to a little after the last repetition: the movement after a set would spoil it
+    const int to = w->last + (int)w->period;
+    const reps_t r = reps_count(w->buf, to < n ? to : n, w->work);
+    const bool good = alike(w, &r);
+    const int count = good ? r.count : w->count, last = good ? r.last : w->last;
+    const int64_t end = now - (int64_t)(w->n - last) * 1000 / REPS_HZ;
+    save(w, count, end);
+}
+
 void workout_end_set(workout_t *w, int64_t now)
 {
-    if (w->state == WO_SET) {
+    if (w->state == WO_SET && w->manual) {
+        save(w, w->count, w->tap_at);
+    } else if (w->state == WO_SET) {
         finish(w, w->n, now);
+    }
+}
+
+void workout_tap(workout_t *w, int d, int64_t now)
+{
+    if (w->state != WO_SET && d > 0) {
+        w->state = WO_SET;
+        w->count = 0;
+        w->set_at = now;
+    }
+    if (w->state == WO_SET && w->count + d > 0) {
+        w->count += d;
+        w->tap_at = d > 0 ? now : w->tap_at;
     }
 }
 

@@ -1,10 +1,11 @@
 // The counter of FITNESS on the PC: made-up workouts, or a recording of the board.
-//   cc -O2 -o /tmp/test_reps tests/test_reps.c reps.c workout.c -lm && /tmp/test_reps [recording.bin]
+//   cc -O2 -o /tmp/test_reps tests/test_reps.c circuit.c reps.c workout.c -lm && /tmp/test_reps [recording.bin]
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../circuit.h"
 #include "../workout.h"
 
 #define TAU 6.2831853f
@@ -122,6 +123,36 @@ int main(int argc, char **argv)
     set("squats", 15, 0.40f, 1.3f, 0, 0.9f, 0.1f, 0.3f);
     set("leg raises", 10, 0.03f, 1.4f, 0, 1.0f, 0.2f, 0.4f);
     set("muscle-ups", 4, 0.90f, 0.3f, 0, 1.2f, 1.0f, 1.0f);
-    printf("%d sets; %s\n", W.sets, s_bad ? "FAILED" : "REPS TESTS OK");
+    // CIRCUIT: 4 stations from the third one, 45 s and 15 s: 3 4 1 2 3
+    circuit_t c = {.stations = 4, .work_s = 45, .rest_s = 15};
+    circuit_start(&c, 3, 1000);
+    char got[80] = "";
+    int ticks = 0;
+    for (int64_t t = 1000; t < 1000 + 5000 + 4 * 60000 + 500; t += 10) {
+        const ci_ev_t e = circuit_step(&c, t);
+        ticks += e == CI_EV_TICK;
+        if (e == CI_EV_WORK || e == CI_EV_REST) {
+            snprintf(got + strlen(got), sizeof got - strlen(got), "%c%d@%d ", e == CI_EV_WORK ? 'w' : 'r', c.at,
+                     (int)(t / 1000));
+        }
+    }
+    if (strcmp(got, "w3@6 r4@51 w4@66 r1@111 w1@126 r2@171 w2@186 r3@231 w3@246 ") || ticks != 27 || c.done != 4) {
+        printf("circuit: %s %d ticks, %d done: BAD\n", got, ticks, c.done);
+        s_bad++;
+    }
+    // MANUAL: 3 taps, one taken back, one more; the rest runs from the last tap
+    workout_start(&W, s_buf, s_work, 0);
+    W.manual = true;
+    workout_tap(&W, -1, 500);  // (no set: nothing)
+    static const int TAP[] = {1, 1, 1, -1, 1};
+    for (int i = 0; i < 5; i++) {
+        workout_tap(&W, TAP[i], 1000 + i * 1000);
+    }
+    workout_end_set(&W, 9000);
+    if (W.sets != 1 || W.set[0].reps != 3 || W.set[0].secs != 4 || W.rest_at != 5000 || W.state != WO_REST) {
+        printf("manual: BAD\n");
+        s_bad++;
+    }
+    printf("%s\n", s_bad ? "FAILED" : "REPS TESTS OK");
     return s_bad != 0;
 }

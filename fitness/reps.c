@@ -12,7 +12,6 @@
 #define GAP      70                    // the shortest time between two repetitions, % of the period
 #define MOVE_MIN 0.012f                // g x s: a smaller speed is the body that stands or breathes (0.12 m/s)
 
-
 // d[i] = the mean of s in i - half .. i + half (cut at the ends)
 static void box(const float *s, float *d, int n, int half)
 {
