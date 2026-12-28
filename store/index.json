@@ -40,13 +40,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "475d67eccdaed2947c55411fb6e15121a4ff8ceaf8096949f5437e9afc60269b"
+       "sha256": "e7f69b15d03186f0e86ec5ac659469e72545f72e73a35ba54ce9b0272fdff470"
       }
      },
      "zip": {
       "path": "apps/clock/clock-am175.zip",
       "size": 85170,
-      "sha256": "42bcbfa66c37c262d72fa2d2a52242dd142527b3bb8a70948f610db7c717840e"
+      "sha256": "4d968de9acbaa8f2b8ee4a752e8a3b880ed5ab5dd6b141501ad309edf5ed1960"
      }
     },
     "f318": {
@@ -71,13 +71,87 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "ade93b5cd7597c01273829b7851d50dd400b3332e4b8b628c47c0025c88131e8"
+       "sha256": "1aced646f9a590814806a3164fc47d23e878b144cf3896d91829baa2ec56d2a0"
       }
      },
      "zip": {
       "path": "apps/clock/clock-f318.zip",
       "size": 85986,
-      "sha256": "994a57b0bd2f5fbfba9f8951edf1a43d61ad012134af4691ea111379813de950"
+      "sha256": "775d49fda98cfeb6c50611482da1e5e01ae7d3cd467c7871d329e2fb0e6c425d"
+     }
+    }
+   }
+  },
+  {
+   "id": "fitness",
+   "name": "FITNESS",
+   "ver": "1.0.0",
+   "code": 263621924,
+   "group": "UTIL",
+   "emoji": "💪",
+   "desc": "Counts your reps from your pocket and times your rests. AUTO finds squats, pull-ups, dips and push-ups by itself. MANUAL: tap each rep. CIRCUIT: set the stations, the work and the rest time, and it runs the clock with sounds.",
+   "desc_he": "",
+   "kinds": {
+    "am175": {
+     "path": "apps/fitness/am175/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 25688,
+     "ram": 113288,
+     "files": {
+      "manifest.txt": {
+       "size": 615,
+       "sha256": "922da8e0d9595d6056abb20d895a4d3e29b96ad92dc2233fd829019ce3fd35cc"
+      },
+      "app.elf": {
+       "size": 25688,
+       "sha256": "50019d8438a14c4d7482b1fa729c53df00f9a67cee98d1149bce758681977e83"
+      },
+      "icon.bin": {
+       "size": 31107,
+       "sha256": "4a1aacd38b72aa40de7b2376c5bf6c6b49b3f51e1d91a28db22ece92c0b9fca3"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "c54b3ad466a35bf1c3284fe69ba6ff222e76390b88554e0aa67cad88da3e54d8"
+      }
+     },
+     "zip": {
+      "path": "apps/fitness/fitness-am175.zip",
+      "size": 25480,
+      "sha256": "691c00aff12d23eef77a95c6d98d584c4167be7f9144bc83eb04b4b4967d98a1"
+     }
+    },
+    "f318": {
+     "path": "apps/fitness/f318/",
+     "abi": 1,
+     "rev": 41,
+     "perms": [],
+     "bytes": 26052,
+     "ram": 113164,
+     "files": {
+      "manifest.txt": {
+       "size": 614,
+       "sha256": "8a8d64ef26c576d4961719fb8161ac1996265c0b1b9797672da591cb1ba068a9"
+      },
+      "app.elf": {
+       "size": 26052,
+       "sha256": "a882a9a5a7d5f821dd753ca24c25ca82a3abd12c1583b78fe72ef2c54cdd2179"
+      },
+      "icon.bin": {
+       "size": 31107,
+       "sha256": "4a1aacd38b72aa40de7b2376c5bf6c6b49b3f51e1d91a28db22ece92c0b9fca3"
+      },
+      "sig": {
+       "size": 64,
+       "sha256": "773eb8a1c7a4fab33f5fe1962d7d8a76ae3a24a233819c25adc7293639497a5a"
+      }
+     },
+     "zip": {
+      "path": "apps/fitness/fitness-f318.zip",
+      "size": 26086,
+      "sha256": "c23e3c30e123aac2ee29f4f52af2c76132f249aaaa7d3aad851c83f5ae7f5663"
      }
     }
    }
@@ -116,13 +190,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "0cb0a416c63d07c90b6115ac55423f0817466ab2cfadddf39e97202b5e1d5cd8"
+       "sha256": "e85cad4d47468b85b0fe5393ab230ab115d3da1269599c5d4ba0263d1b4fedcb"
       }
      },
      "zip": {
       "path": "apps/gamepad/gamepad-am175.zip",
       "size": 38065,
-      "sha256": "2771fa0d0f0ec80533269eccc3aee0e87f0621d83fbfceea2a9812acbd3d0746"
+      "sha256": "5f904fb821abeceb3f8bf95fb3c4491afccaf82dbb23cb3b9df54fe44125a4ed"
      }
     },
     "f318": {
@@ -149,13 +223,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "3ed430034a379ba75bb2ed15a24e2929f978e1c9a0dc052f4e4aeee082629456"
+       "sha256": "06948f3781090e784e7cb470f8e6dd582cd645a0776b6ddbe43d21c12f350846"
       }
      },
      "zip": {
       "path": "apps/gamepad/gamepad-f318.zip",
       "size": 38454,
-      "sha256": "86d937f2922f7770db19e6e3a69b83ab3db7755267a6201d8ba988b673b09402"
+      "sha256": "ecfe179020f2b6c7c2b3dc37df23c5df12e66bad01023bb903f998d833b6daf6"
      }
     }
    }
@@ -195,13 +269,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "857f847abbb5ab2c5bc58d931ea03a0c20a36ee4626a55537f2047508acb681e"
+       "sha256": "7f80d46c607907e1c21703a850a5640dcb84da5f346adac399acf22c9fc1f8b4"
       }
      },
      "zip": {
       "path": "apps/orbradar/orbradar-am175.zip",
       "size": 56212,
-      "sha256": "f229f2732d773e0933bed9b89c72328d1332ed4ed3c7aae6b2abf4671f886c84"
+      "sha256": "f744610b90eacb71cdb990e990482adbc55f01050464c8402bafc0da0f671ca7"
      }
     },
     "f318": {
@@ -229,13 +303,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "9c088e6916b39e2379f0de9cde633d05509562830c95144489bb330c390e3ae4"
+       "sha256": "9f1d91e85b4c9c99450d3c190ba87574bcc13c686d943a886133d6fc0b0236b1"
       }
      },
      "zip": {
       "path": "apps/orbradar/orbradar-f318.zip",
       "size": 55198,
-      "sha256": "9482fd12cd6fae1fdadcca2ac996d996a0ce1dd4215460db442bb14a280325e1"
+      "sha256": "d77406d73bebf29ad66410a57d89776519109488f341aa0ee7c2bacd1d2a63cd"
      }
     }
    }
@@ -272,13 +346,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "10f4739d85fb4ba9713bf87cf89c2f0a445811c980909b0dc98f918b641f91f0"
+       "sha256": "95602e5dd2c2af8a7fd14753910c00e335e702072ea880f08166ede25e788f57"
       }
      },
      "zip": {
       "path": "apps/pads/pads-am175.zip",
       "size": 33788,
-      "sha256": "d2581c13ecb84e212c7054c80ca63fa832684a31c24719d1db2686a439892325"
+      "sha256": "a99797b3adb57a43ea3befa2087fe3645e94e5b795f6bcf5d074239eac5694ca"
      }
     },
     "f318": {
@@ -303,13 +377,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "4271ed9cb1398a9d129cdd6eaf5ee4568a2756a7186abb16c1debb3b1bfe401c"
+       "sha256": "0f72a854fe11bbcf1974cb6c9c562f774677d4d662138f716a84e9d5cabc774d"
       }
      },
      "zip": {
       "path": "apps/pads/pads-f318.zip",
       "size": 34210,
-      "sha256": "7455c848181911a65b9d55854782508acaf22efb2d5d835244c1a55d83fc9a05"
+      "sha256": "441b7a1eb9766eabbc4a0a90095ea1d6f77c5d1e593cd1c922fa944b0a06b5e2"
      }
     }
    }
@@ -346,13 +420,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "8838beb2c5683ee512c2f2e2749b77aa93ad3d78b22c40b88a4a863e5ffd0841"
+       "sha256": "8e3eaf4554dc7e83272343af978c73478b37e999e159341acdc319a4a98e1251"
       }
      },
      "zip": {
       "path": "apps/pinball/pinball-am175.zip",
       "size": 38482,
-      "sha256": "4583ecb96f549aa0df24bd856a6409d34d3d478ade7c3f0a27eef91664fb6572"
+      "sha256": "bc9145d2d20946193a3613a54aa27b95a143f458fa793451361dbf736aae3955"
      }
     },
     "f318": {
@@ -377,13 +451,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "d7acd54b97b5f4a694bbcca5991b91bda6e2c2cddd72aa9b49e9f409442edf4e"
+       "sha256": "4aa8059176b4990d674c6dddcf37f53f7563ce07bd6eb51c90a2f1cacb70cc22"
       }
      },
      "zip": {
       "path": "apps/pinball/pinball-f318.zip",
       "size": 38240,
-      "sha256": "3c350376a92478200b71717b7200ca069eacf6bb63781b25dbefeeef632a5481"
+      "sha256": "726e611e7967594a60ed6c65097f51f7d138d58b9d737c22ab45075e6fdcd355"
      }
     }
    }
@@ -420,13 +494,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "f2e7e05c9020268486992caed9ba4f67d0ecf761b17164bbb089814c453e6a50"
+       "sha256": "c4e5166e19b231d9e1676a8cc477b9ecade93dad119b69bf22840d4a7589a2c0"
       }
      },
      "zip": {
       "path": "apps/ringseq/ringseq-am175.zip",
       "size": 51819,
-      "sha256": "abeeb3ba7922097faf556659f5f452d41bf881a36a7907750202d6d1501fb178"
+      "sha256": "1229460001f060777c5277aca8711a1cd6d01de8c2a42c2318a4cb7346023beb"
      }
     },
     "f318": {
@@ -451,13 +525,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "1d615818e7dc538183d3d1327a70d1ca830e9529e7722ad78eff817e02c68f8b"
+       "sha256": "9d5e413cfd2071943b5c62cb15103e5f37ca0ce62cf393cb85b015b2c790dd9f"
       }
      },
      "zip": {
       "path": "apps/ringseq/ringseq-f318.zip",
       "size": 52112,
-      "sha256": "47113b3d3d088cfe3da9aee0356bcdc25e962266c3c21702f7e3ec11e38bc6d6"
+      "sha256": "75cf75d3bac52f8bdd6d6aa9e5fdd176f180512379fa27f06b9c8003bf863e72"
      }
     }
    }
@@ -494,13 +568,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "4d25b0d3560b3b35913451ad67dbcbcd3d9327e1a26feed79ffe0a0453e2b294"
+       "sha256": "810d687fd87ce02e90b17979df7be8372342c757c00d76b0b4176b5b6ad18af6"
       }
      },
      "zip": {
       "path": "apps/safe/safe-am175.zip",
       "size": 43913,
-      "sha256": "09edd4f9477b12e6f315efc38ebba37189ff78079adcdd40f13032a326764169"
+      "sha256": "1cc31e3c02edc6b6347c23e8c223f5687de9a037203fea29b2bf7bee957ea412"
      }
     },
     "f318": {
@@ -525,13 +599,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "a912ce55e1d50350a04da2feec89008622f47d297481589a1d9d551008ff017d"
+       "sha256": "cc072a18e307e5ef178e0191be11912f16c717f6d834d56fa7655d57bc722e97"
       }
      },
      "zip": {
       "path": "apps/safe/safe-f318.zip",
       "size": 42798,
-      "sha256": "19f779e1dd63c38d5b650d9b04af6ed0ac944d5cdad2f82a55b4b8dd16f2f18a"
+      "sha256": "9b6f8ffdf2acd08841ad07d1b0caaf40d2a59539ee054003bf76a76c9b8e22f2"
      }
     }
    }
@@ -568,13 +642,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "5b2579736be174645b66e0e84b3bcf54c60d1791cd7ecb9a32d2ed4e696f5145"
+       "sha256": "9a2f464fd730314b2f0ff97b0f42a39afc1f9fb4c7887e390b668c8e3ef236e1"
       }
      },
      "zip": {
       "path": "apps/studio/studio-am175.zip",
       "size": 46041,
-      "sha256": "b9d99ea4a7175f35c5891953670f2f4072d1b76788335020d7c775bd334ea995"
+      "sha256": "c42365451b1a8d241f93e5797e5de4020c47514cedfeade47a33e63db99d4df9"
      }
     },
     "f318": {
@@ -599,13 +673,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "c9490e455ee91445336fe0b80e08872a16f44eb83bdc45e5e75f6f56be5387f8"
+       "sha256": "80c9e9dd3224c1e51c1aa388a93bfe48b45e948681d308b5f49f6aa1ff3edc6f"
       }
      },
      "zip": {
       "path": "apps/studio/studio-f318.zip",
       "size": 46874,
-      "sha256": "7586f281ddb548cf8301263ae1cbc7cf9f3af3bbad93b3baf8a04f0b337d6cc4"
+      "sha256": "9ff2e86fa7053c0527b218ec797a1926800bc6bef0a89477faba2bf3e004d2a7"
      }
     }
    }
@@ -644,13 +718,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "ea0cd8dc73de5d273da2b6590d108db19dd48a8c8320c7f9c012e62ec20df178"
+       "sha256": "4b99264dd06f26ce0a2174862dc8bcf30f42f460fedfcd53bef5ccdca2312060"
       }
      },
      "zip": {
       "path": "apps/weather/weather-am175.zip",
       "size": 166714,
-      "sha256": "764b955c75ce486b1c4b2bbc58bb65c4787b47db3a207573aba78a449a6a3629"
+      "sha256": "075e172603e7a5b90a67552da5345d230e03df0fb1f9521bda6b94e1f179be04"
      }
     },
     "f318": {
@@ -677,13 +751,13 @@
       },
       "sig": {
        "size": 64,
-       "sha256": "55ba7bd8075ec7d4205f45c15418f4109772d92517fb16159a8aea5e48f690bb"
+       "sha256": "3347a070f899b9695b6f9d4c0e32316a235faaa57701f90cc2c8ff47f43502e4"
       }
      },
      "zip": {
       "path": "apps/weather/weather-f318.zip",
       "size": 168011,
-      "sha256": "9e55f12045d21d378add5deaada17011dae2f75b29cc4735a29dd8295aa0bb91"
+      "sha256": "9e6103842766a74ac4073035b9cbd0d9fbcbf6b6231c325a8c6999eeca565d4b"
      }
     }
    }
