@@ -8,6 +8,7 @@
  "srcs": [
   "app_fitness.c",
   "circuit.c",
+  "walk.c",
   "workout.c",
   "reps.c"
  ],

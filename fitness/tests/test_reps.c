@@ -1,11 +1,12 @@
 // The counter of FITNESS on the PC: made-up workouts, or a recording of the board.
-//   cc -O2 -o /tmp/test_reps tests/test_reps.c circuit.c reps.c workout.c -lm && /tmp/test_reps [recording.bin]
+//   cc -O2 -o /tmp/test_reps tests/test_reps.c circuit.c reps.c walk.c workout.c -lm && /tmp/test_reps [recording.bin]
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../circuit.h"
+#include "../walk.h"
 #include "../workout.h"
 
 #define TAU 6.2831853f
@@ -138,6 +139,25 @@ int main(int argc, char **argv)
     }
     if (strcmp(got, "w3@6 r4@51 w4@66 r1@111 w1@126 r2@171 w2@186 r3@231 w3@246 ") || ticks != 27 || c.done != 4) {
         printf("circuit: %s %d ticks, %d done: BAD\n", got, ticks, c.done);
+        s_bad++;
+    }
+    // STEPS: 20 before the set, 6 in it (found 8 s late, over 6 s late), 10 after it
+    walk_t k;
+    walk_start(&k, 100, 0);
+    for (int t = 0; t <= 60; t++) {
+        walk_feed(&k, 100 + (t < 20 ? t : t < 40 ? 20 + (t - 20) * 6 / 20 : t < 50 ? 26 + t - 40 : 36), t * 1000);
+        if (t == 28) {
+            walk_set(&k, true, 20000);
+        } else if (t == 46) {
+            walk_set(&k, false, 40000);
+        }
+        if (t == 30 && walk_steps(&k) != 20) {
+            printf("steps in a set: %d BAD\n", walk_steps(&k));
+            s_bad++;
+        }
+    }
+    if (walk_steps(&k) != 30) {
+        printf("steps: %d BAD\n", walk_steps(&k));
         s_bad++;
     }
     // MANUAL: 3 taps, one taken back, one more; the rest runs from the last tap

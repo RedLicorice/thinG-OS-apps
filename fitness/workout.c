@@ -62,7 +62,7 @@ static void finish(workout_t *w, int n, int64_t now)
 {
     // count again up to a little after the last repetition: the movement after a set would spoil it
     const int to = w->last + (int)w->period;
-    const reps_t r = reps_count(w->buf, to < n ? to : n, w->work);
+    const reps_t r = reps_count(w->buf, to < n ? to : n, w->period, w->work);
     const bool good = alike(w, &r);
     const int count = good ? r.count : w->count, last = good ? r.last : w->last;
     const int64_t end = now - (int64_t)(w->n - last) * 1000 / REPS_HZ;
@@ -116,7 +116,7 @@ wo_ev_t workout_feed(workout_t *w, const float a[3], uint32_t steps, int64_t now
             finish(w, w->n > WALK_CUT + 6 * REPS_HZ ? w->n - WALK_CUT : w->n, now);
             return WO_EV_END;
         }
-        const reps_t r = reps_count(w->buf, w->n, w->work);
+        const reps_t r = reps_count(w->buf, w->n, w->period, w->work);
         if (alike(w, &r)) {
             w->last = r.last;
             w->period = r.period;
@@ -140,7 +140,7 @@ wo_ev_t workout_feed(workout_t *w, const float a[3], uint32_t steps, int64_t now
     if (w->n > LOOK) {
         drop(w, w->n - LOOK);
     }
-    const reps_t r = reps_count(w->buf, w->n, w->work);
+    const reps_t r = reps_count(w->buf, w->n, 0, w->work);
     // (fast ones can be the first strides of a walk, before the step counter shows it: two more)
     if (r.count < START_N + (r.period < FAST ? 2 : 0) || r.quality < START_Q ||
         (float)(w->n - r.last) > 1.6f * r.period) {

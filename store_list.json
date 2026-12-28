@@ -5,6 +5,7 @@
  ],
  "apps": [
   "orbradar",
+  "fitness",
   "clock",
   "weather",
   "ringseq",

@@ -10,6 +10,8 @@
 // CIRCUIT: stations with a time of work and a time to go to the next one, round and round (circuit.c). The screen stays
 // on.
 //
+// STEPS (on or off on the first page): the steps of the workout out of the sets (walk.c).
+//
 // THE RECORDING. Each workout writes its motion into /data/fitness/w<0..4>.bin (25 samples a second, about 0.7 MB an
 // hour, the newest five): tests/test_reps.c counts it again on the PC, to make the counter better.
 #include <math.h>
@@ -29,6 +31,7 @@
 #include "tfn/sysui.h"
 #include "tficon/tficon.h"
 #include "circuit.h"
+#include "walk.h"
 #include "workout.h"
 
 #define PI_F      3.14159265f
@@ -69,8 +72,10 @@ static int64_t s_now, s_next, s_begin, s_end, s_down, s_open;  // ms
 static int s_rest;                                             // the rest that the user wants, s
 static int s_mode;                                             // MODE_*
 static circuit_t C;
-static int s_first;  // the first station of the circuit
-static int s_said;   // the rest sounds that played: 1 = 10 s left, 2 = over
+static walk_t K;
+static bool s_steps;  // the user wants the steps
+static int s_first;   // the first station of the circuit
+static int s_said;    // the rest sounds that played: 1 = 10 s left, 2 = over
 static rec_t s_rec[20 * REPS_HZ];
 static int s_rec_n;
 static char s_file[40];
@@ -204,6 +209,7 @@ static void go(void)
 {
     workout_start(&W, s_buf, s_work, imu_steps());
     W.manual = manual();
+    walk_start(&K, imu_steps(), s_now);
     s_begin = s_next = s_now;
     s_open = s_down = 0;
     s_said = 0;
@@ -217,9 +223,17 @@ static void go(void)
     TUNE(T_SET);
 }
 
+static void set_end(void)  // the user ends the set that runs
+{
+    if (W.state == WO_SET) {
+        workout_end_set(&W, s_now);
+        walk_set(&K, false, W.rest_at);
+    }
+}
+
 static void stop(void)
 {
-    workout_end_set(&W, s_now);
+    set_end();
     rec_flush();
     log_write();
     s_end = s_now;
@@ -253,6 +267,7 @@ static void tap_rep(int d)
     if (W.count == had) {
         return;
     }
+    walk_set(&K, true, W.set_at);
     float a[3];
     sample(a);
     rec_put(a, imu_steps(), d > 0 ? WO_EV_REP : REC_MINUS);
@@ -261,7 +276,7 @@ static void tap_rep(int d)
 
 static void set_done(void)
 {
-    workout_end_set(&W, s_now);
+    set_end();
     float a[3];
     sample(a);
     rec_put(a, imu_steps(), WO_EV_END);
@@ -278,9 +293,11 @@ static void circuit_run(void)
 {
     switch (circuit_step(&C, s_now)) {
     case CI_EV_WORK:
+        walk_set(&K, true, s_now);
         TUNE(T_OVER);
         break;
     case CI_EV_REST:
+        walk_set(&K, false, s_now);
         TUNE(T_END);
         break;
     case CI_EV_TICK:
@@ -293,6 +310,7 @@ static void circuit_run(void)
 
 static void run_step(void)
 {
+    walk_feed(&K, imu_steps(), s_now);
     if (s_mode == MODE_CIRCUIT) {
         circuit_run();
         return;
@@ -308,12 +326,14 @@ static void run_step(void)
         s_next += SAMPLE_MS;
         switch (ev) {
         case WO_EV_SET:
+            walk_set(&K, true, W.set_at);
             TUNE(T_SET);
             break;
         case WO_EV_REP:
             rep_sound();
             break;
         case WO_EV_END:
+            walk_set(&K, false, W.rest_at);
             s_said = 0;
             TUNE(T_END);
             break;
@@ -422,6 +442,15 @@ static bool buttons(void)  // the buttons of a workout show: in MANUAL always (n
     return manual() || s_now < s_open;
 }
 
+static void draw_steps(int base)
+{
+    char b[24];
+    if (s_steps) {
+        snprintf(b, sizeof b, "%d STEPS", walk_steps(&K));
+        line(base, &MF_N16, b, C_DIM);
+    }
+}
+
 static void draw_home(void)
 {
     const int c = gfx_w / 2;
@@ -440,7 +469,9 @@ static void draw_home(void)
     mf_text_c(&MF_N20, c + 81, c + 123, b, C_REST, 255, 1);
     snprintf(b, sizeof b, "%d STATIONS %d / %d S", C.stations, C.work_s, C.rest_s);
     const char *hint = ci ? b : manual() ? "TAP EACH REP" : "THEN POCKET IT";
-    line(c + 178, &MF_N16, audio_muted() ? "THE SOUND IS OFF" : hint, audio_muted() ? C_STOP : C_DIM);
+    tfd_rrect(c - 72, c + 150, 144, 40, 20, C_TRACK, 256);
+    line(c + 176, &MF_N16, s_steps ? "STEPS ON" : "STEPS OFF", s_steps ? C_TEXT : C_DIM);
+    line(c - 112, &MF_N16, audio_muted() ? "THE SOUND IS OFF" : hint, audio_muted() ? C_STOP : C_DIM);
 }
 
 static void draw_setup(void)
@@ -485,6 +516,7 @@ static void draw_run(void)
 {
     const int c = gfx_w / 2;
     char b[48], t[12];
+    draw_steps(c - 160);
     if (s_mode == MODE_CIRCUIT) {
         draw_circuit();
     } else if (W.state == WO_REST) {
@@ -563,6 +595,7 @@ static void draw_done(void)
         }
         line(y, &MF_N24, b, C_TEXT);
     }
+    draw_steps(c + 150);
     line(c + 176, &MF_N16, "TAP TO CLOSE", C_DIM);
 }
 
@@ -641,6 +674,9 @@ static void input(const input_event_t *ev)
         setup_tap(ev);
     } else if (near_to(ev, c, c - 10, 92, 92)) {
         go();
+    } else if (near_to(ev, c, c + 170, 76, 21)) {
+        s_steps = !s_steps;
+        store_set("fitness_steps", s_steps);
     } else if (near_to(ev, c - 81, c + 116, 78, 32)) {
         s_mode = (s_mode + 1) % MODES;
         store_set("fitness_mode", (uint32_t)s_mode);
@@ -674,6 +710,7 @@ static void enter(int64_t now)
     s_now = now;
     s_page = PG_HOME;
     s_rest = (int)store_get("fitness_rest", 90);
+    s_steps = store_get("fitness_steps", 1);
     s_mode = (int)store_get("fitness_mode", MODE_AUTO) % MODES;
     for (int i = 0; i < N_ROWS; i++) {
         *ROWS[i].v = (int)store_get(ROWS[i].key, (uint32_t)ROWS[i].def);

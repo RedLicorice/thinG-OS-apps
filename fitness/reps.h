@@ -20,4 +20,8 @@ typedef struct {
 // repetition, also with a pause at the top or the bottom (the acceleration itself has two waves then). The axis with the
 // most movement gives one signal, so the board can lie in the pocket in any position. Its autocorrelation gives the time
 // of one repetition, and each peak that is far enough from a higher one is a repetition.
-reps_t reps_count(const float (*a)[3], int n, float *work);
+//
+// near: the time of one repetition of the set that runs, samples (0 = not known). No much longer one is
+// taken: with repetitions that get faster, two of them look more alike than one. (A shorter one is: the set can start
+// with a wrong time.)
+reps_t reps_count(const float (*a)[3], int n, float near, float *work);

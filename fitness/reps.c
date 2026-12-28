@@ -9,6 +9,7 @@
 #define LAG_MIN  (REPS_HZ * 9 / 10)    // the fastest repetition: 0.9 s
 #define LAG_MAX  (REPS_HZ * 7)         // the slowest one: 7 s
 #define PEAK_MIN 0.45f                 // a peak below this part of the usual peak is no repetition
+#define LONGER   1.5f                  // a set that runs: a longer period is two repetitions taken for one
 #define GAP      70                    // the shortest time between two repetitions, % of the period
 #define MOVE_MIN 0.012f                // g x s: a smaller speed is the body that stands or breathes (0.12 m/s)
 
@@ -98,7 +99,7 @@ static int usual(const float *s, int n, int gap, float rms, reps_t *r)
     return peaks(s, n, gap, PEAK_MIN * mean, &mean, r);
 }
 
-reps_t reps_count(const float (*a)[3], int n, float *work)
+reps_t reps_count(const float (*a)[3], int n, float near, float *work)
 {
     reps_t r = {0};
     if (n < 3 * LAG_MIN) {
@@ -152,6 +153,9 @@ reps_t reps_count(const float (*a)[3], int n, float *work)
     // the time of one repetition: the first top of the autocorrelation that is nearly as high as the highest one
     float *ac = v[1], best = 0;
     int max = n * 2 / 3 < LAG_MAX ? n * 2 / 3 : LAG_MAX;
+    if (near > 0 && near * LONGER < max) {
+        max = (int)(near * LONGER);
+    }
     for (int l = LAG_MIN - 1; l <= max; l++) {
         ac[l] = corr(s, n, l);
     }
