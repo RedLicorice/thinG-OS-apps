@@ -1,4 +1,4 @@
-ver=DEV-261227005136-f9f99aaa
-file=f318-DEV-261227005136-f9f99aaa.bin
-size=3913120
-notes=Longer battery life with the screen off; no more crash or refused update
+ver=DEV-261228221842-08b4b3a4
+file=f318-DEV-261228221842-08b4b3a4.bin
+size=3927072
+notes=PING: your coding agents can send you a message or ask you a question; apps can answer web requests
