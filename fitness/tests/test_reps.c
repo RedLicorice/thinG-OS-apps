@@ -63,6 +63,7 @@ static void set(const char *name, int n, float m, float tilt, float base, float 
         const float tired = 1 + 0.5f * (float)k / (float)n, mv = move * tired * (1 + 0.1f * rnd());
         const float part[4] = {mv, top * tired, mv, bottom * tired};
         for (int p = 0; p < 4; p++) {
+            s_steps += p == 0 || (p == 2 && k % 2);  // (the step counter of the board takes a squat for steps)
             for (float t = 0; t < part[p]; t += 1.0f / REPS_HZ) {
                 // the way: m/2 (1 - cos(pi t / mv)): its acceleration
                 const float up = m / 2 * (TAU / 2 / mv) * (TAU / 2 / mv) * cosf(TAU / 2 * t / mv) / 9.81f;
@@ -113,14 +114,14 @@ int main(int argc, char **argv)
         s_bad++;
     }
     //                           m     tilt   base  move  top   bottom
-    set("pull-ups", 8,          0.45f, 0.15f, 0,    0.9f, 0.3f, 0.6f);
-    set("pull-ups, slow", 5,    0.45f, 0.10f, 0,    1.6f, 0.5f, 1.2f);
-    set("dips", 12,             0.30f, 0.20f, 0.1f, 0.8f, 0.3f, 0.1f);
-    set("push-ups", 20,         0.20f, 0.12f, 1.4f, 0.7f, 0.2f, 0.1f);
-    set("push-ups, slow", 10,   0.18f, 0.10f, 1.4f, 1.3f, 0.3f, 0.3f);
-    set("squats", 15,           0.40f, 1.3f,  0,    0.9f, 0.1f, 0.3f);
-    set("leg raises", 10,       0.03f, 1.4f,  0,    1.0f, 0.2f, 0.4f);
-    set("muscle-ups", 4,        0.90f, 0.3f,  0,    1.2f, 1.0f, 1.0f);
+    set("pull-ups", 8, 0.45f, 0.15f, 0, 0.9f, 0.3f, 0.6f);
+    set("pull-ups, slow", 5, 0.45f, 0.10f, 0, 1.6f, 0.5f, 1.2f);
+    set("dips", 12, 0.30f, 0.20f, 0.1f, 0.8f, 0.3f, 0.1f);
+    set("push-ups", 20, 0.20f, 0.12f, 1.4f, 0.7f, 0.2f, 0.1f);
+    set("push-ups, slow", 10, 0.18f, 0.10f, 1.4f, 1.3f, 0.3f, 0.3f);
+    set("squats", 15, 0.40f, 1.3f, 0, 0.9f, 0.1f, 0.3f);
+    set("leg raises", 10, 0.03f, 1.4f, 0, 1.0f, 0.2f, 0.4f);
+    set("muscle-ups", 4, 0.90f, 0.3f, 0, 1.2f, 1.0f, 1.0f);
     printf("%d sets; %s\n", W.sets, s_bad ? "FAILED" : "REPS TESTS OK");
     return s_bad != 0;
 }

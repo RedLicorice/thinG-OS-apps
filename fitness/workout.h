@@ -28,17 +28,19 @@ typedef struct {
 
 typedef struct {
     wo_state_t state;
-    int count;         // the repetitions of the set that runs
-    int64_t rest_at;   // ms: the start of the rest (the last repetition)
-    int64_t set_at;    // ms: the start of the set
+    int count;        // the repetitions of the set that runs
+    int64_t rest_at;  // ms: the start of the rest (the last repetition)
+    int64_t set_at;   // ms: the start of the set
     wo_set_t set[WO_SETS];
     int sets;
     bool walking;
     // the samples since the start of the set, or the last seconds while no set runs
-    float (*buf)[3];   // REPS_MAX
-    float *work;       // 3 * REPS_MAX
+    float (*buf)[3];  // REPS_MAX
+    float *work;      // 3 * REPS_MAX
     int n, tick;
-    float jolt;        // the size of the steps and jolts, g
+    int last;      // the sample of the last repetition of the set that runs
+    float period;  // the time of one repetition then, samples
+    float jolt;    // the size of the steps and jolts, g
     float smooth;
     uint32_t steps[3 * REPS_HZ];  // the step counter in the last 3 s
     int steps_i;
