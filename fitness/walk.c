@@ -25,7 +25,8 @@ void walk_set(walk_t *w, bool on, int64_t at)
         return;
     }
     const int64_t s = at / 1000;
-    const uint32_t n = s >= w->sec ? w->now : w->log[(s > w->sec - WALK_SECS + 1 ? s : w->sec - WALK_SECS + 1) % WALK_SECS];
+    const uint32_t n =
+            s >= w->sec ? w->now : w->log[(s > w->sec - WALK_SECS + 1 ? s : w->sec - WALK_SECS + 1) % WALK_SECS];
     if (on) {
         w->mark = n;
     } else {
