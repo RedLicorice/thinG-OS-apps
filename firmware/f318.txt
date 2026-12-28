@@ -1,4 +1,4 @@
-ver=DEV-261228221842-08b4b3a4
-file=f318-DEV-261228221842-08b4b3a4.bin
+ver=DEV-261228222315-8d24f324
+file=f318-DEV-261228222315-8d24f324.bin
 size=3927072
-notes=PING: your coding agents can send you a message or ask you a question; apps can answer web requests
+notes=PING: your coding agents can send you a message or ask you a question; the board vibrates
