@@ -1,4 +1,4 @@
-ver=DEV-261228222315-8d24f324
-file=f318-DEV-261228222315-8d24f324.bin
-size=3927072
-notes=PING: your coding agents can send you a message or ask you a question; the board vibrates
+ver=DEV-261229135438-2d6489f3
+file=f318-DEV-261229135438-2d6489f3.bin
+size=3929328
+notes=Notices of answered questions and finished updates go by themselves; app list repairs itself after a power loss; for PING: questions in the chat and on the board together
