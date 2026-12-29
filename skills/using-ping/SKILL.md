@@ -13,7 +13,8 @@ they do not look at the chat. The chat stays the place for the details.
 | Situation | Do |
 |---|---|
 | A task of more than some minutes ended, or it failed | `notify` |
-| Blocked, and the answer fits on 2 to 6 short buttons | `ask` |
+| A question with 2 to 6 short options, and you have a question tool (`question`, `AskUserQuestion`) | that tool, not `ask`: with `ping-questions` installed it shows in the chat and on PING, and the user answers in either |
+| The same, with no question tool, or `ping-questions` is not installed | write it in the chat, then `ask` |
 | Blocked, but the user must read, type or log in | write it in the chat, then `notify` that it waits there |
 | The user wrote a moment ago, a small step, a choice that is easy to undo, or you are a subagent | nothing |
 
@@ -34,10 +35,11 @@ return await tools.ping.ask({
 })
 ```
 
-`notify` takes `text` (200 characters), and `title` too. Write in the language of the user, the result first, in plain text. The
-screen is in view of other people: no secrets and no private data.
+`notify` takes `text` (200 characters), and `title` too. Write in the language of the user, the result first, in plain
+text. The screen is in view of other people: no secrets and no private data.
 
-`urgent: true` adds an alert sound, also at night and over a game. Use it only when waiting does damage.
+Each call has a sound. `urgent: true` sounds also at night (DO NOT DISTURB) and comes over a game: only when waiting does
+damage.
 
 ## What comes back
 
@@ -45,6 +47,7 @@ screen is in view of other people: no secrets and no private data.
 |---|---|
 | `The message is on the board of the user.` | Sent. It does not mean that the user read it. |
 | `The user chose: X` | The decision. Go on. |
+| `Cancelled` | The question was taken back: the answer is in the chat. |
 | `No answer in N seconds` | Not a yes and not a no. Put the question into the chat, do other work or stop. Do not ask again on PING. |
 | `The board refused the notice` | The user turned it off, or 30 in the last hour. Go on without PING. |
 | `Other questions wait` | Three questions are open. Use the chat. |

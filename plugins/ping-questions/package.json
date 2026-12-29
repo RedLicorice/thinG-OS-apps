@@ -1,0 +1,13 @@
+{
+  "name": "ping-questions",
+  "version": "1.0.0",
+  "description": "A question of a coding agent shows in the chat and on PING (thinG OS) at the same time: the first answer counts",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./server": "./server.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

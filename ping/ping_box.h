@@ -18,13 +18,15 @@ typedef struct {
     uint32_t pick;        // only the app writes it: the choice of the user (box_pick), 0 = none
     int64_t from, until;  // ms of esp_timer
     mcp_call_t c;
+    uint32_t notice;       // its notice in the list of the board
+    char why[PING_TITLE];  // the client took it back: why (before the state goes to Q_FREE)
 } box_q_t;
 
 enum {
     LOG_NOTIFY,
     LOG_WAITS,  // a question that waits
     LOG_ANSWER,
-    LOG_NONE  // a question with no answer
+    LOG_NONE  // a question with no answer here (answer: why, can be empty)
 };
 typedef struct {
     uint32_t id;  // the web request of a question
@@ -32,6 +34,8 @@ typedef struct {
     int64_t at;  // ms of esp_timer
     char who[PING_WHO], text[PING_TEXT], answer[PING_OPT];
     bool urgent;
+    uint32_t notice;     // its notice in the list of the board
+    char call[PING_ID];  // the id of the request of the client
 } box_log_t;
 
 typedef struct {

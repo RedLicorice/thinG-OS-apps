@@ -22,9 +22,10 @@
 
 #define S(v)     ((v) * gfx_w / 466)
 #define PI_F     3.14159265f
-#define DEAF_MS  600   // a new question: a touch that was for the app before it answers nothing
-#define SENT_MS  1600  // the end of a question stays on the screen
-#define SURE_MS  4000  // the second tap of NEW KEY
+#define DEAF_MS  600     // a new question: a touch that was for the app before it answers nothing
+#define SENT_MS  1600    // the end of a question stays on the screen
+#define SURE_MS  4000    // the second tap of NEW KEY
+#define AWAKE_MS 120000  // a question keeps the screen on for so long
 #define SWIPE_PX 40
 #define LINES    9
 
@@ -279,7 +280,9 @@ static void q_update(void)
     if (box_get(&Q.at->state) != Q_OPEN || Q.at->id != Q.q.id) {
         const bool late = s_now >= Q.q.until - 500;
         q_end(false, late ? "TIME IS OVER" : "NOT NEEDED NOW",
-              late ? "The agent goes on without you" : "The agent left");
+              late                                 ? "The agent goes on without you"
+              : Q.at->id == Q.q.id && Q.at->why[0] ? Q.at->why
+                                                   : "The agent left");
     }
 }
 
@@ -463,6 +466,7 @@ static void message_render(void)
         line_in(gfx_w / 2, S(340), S(280), 1,
                 yes                     ? C.m.answer
                 : C.m.kind == LOG_WAITS ? "WAITS"
+                : C.m.answer[0]         ? C.m.answer
                                         : "NO ANSWER",
                 theme_role(yes ? THEME_R_OK : THEME_R_TEXT_2));
     }
@@ -557,7 +561,9 @@ static void render(int64_t now)
 
 static bool awake(void)
 {
-    return Q.q.id != 0;
+    // (a question can wait for an hour: after some time the screen goes off as always, and the question is there again
+    // when the user wakes the board)
+    return Q.q.id && s_now - Q.q.from < AWAKE_MS;
 }
 
 // the icon: a bell of a desk with its sound

@@ -33,7 +33,8 @@ typedef struct {
 typedef enum {
     MCP_ANSWER,  // the answer is ready: status and out ("" = no body)
     MCP_NOTIFY,  // the tool notify: do it, then mcp_result()
-    MCP_ASK      // the tool ask: the same
+    MCP_ASK,     // the tool ask: the same
+    MCP_CANCEL   // the client does not need the answer of its request c->id any more (c->text: why, can be empty)
 } mcp_do_t;
 
 mcp_do_t mcp_read(const mcp_in_t *in, mcp_call_t *c, int *status, char *out, int max);

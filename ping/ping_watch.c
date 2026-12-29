@@ -8,6 +8,8 @@
 #include "tfn/web.h"
 #include "ping_box.h"
 
+#define CLOSED_MS 10000  // the notice of a question that is answered or taken back goes after this time
+
 static box_t *s_box;
 static mcp_call_t s_call;
 static char s_out[4096];
@@ -17,12 +19,14 @@ static int64_t now_ms(void)
     return esp_timer_get_time() / 1000;
 }
 
-static void log_add(uint32_t id, int kind, const mcp_call_t *c)
+static void log_add(uint32_t id, int kind, const mcp_call_t *c, uint32_t notice)
 {
     box_log_t *l = &s_box->log[s_box->n % BOX_LOG];
     memset(l, 0, sizeof *l);
     l->id = id;
     l->kind = kind;
+    l->notice = notice;
+    snprintf(l->call, sizeof l->call, "%s", c->id);
     l->at = now_ms();
     l->urgent = c->urgent;
     snprintf(l->who, sizeof l->who, "%s", c->who);
@@ -31,13 +35,13 @@ static void log_add(uint32_t id, int kind, const mcp_call_t *c)
     box_set(&s_box->rev, s_box->rev + 1);
 }
 
-static void log_end(uint32_t id, const char *answer)
+static void log_end(uint32_t id, int kind, const char *answer)
 {
     for (int i = 0; i < BOX_LOG; i++) {
         box_log_t *l = &s_box->log[i];
         if (l->kind == LOG_WAITS && l->id == id) {
-            ping_fold(answer ? answer : "", l->answer, sizeof l->answer);
-            l->kind = answer ? LOG_ANSWER : LOG_NONE;
+            ping_fold(answer, l->answer, sizeof l->answer);
+            l->kind = kind;
             box_set(&s_box->rev, s_box->rev + 1);
         }
     }
@@ -56,9 +60,9 @@ static uint32_t alert(const mcp_call_t *c, uint32_t flags)
     ping_fold(c->title, top, sizeof top);
     snprintf(title, sizeof title, "%s%s%s", c->who, top[0] ? ": " : "", top);
     ping_fold(c->text, text, sizeof text);
-    // (calm: in DO NOT DISTURB a message stays dark, a question opens with no sound; urgent: always, with the sound)
+    // (each one has a sound. calm: in DO NOT DISTURB a message stays dark and a question opens with no sound)
     return tfn_notify_alert(title, text, flags & TFN_NOTIFY_OPEN ? "ask" : "",
-                            flags | TFN_NOTIFY_WAKE | (c->urgent ? TFN_NOTIFY_SOUND : TFN_NOTIFY_CALM));
+                            flags | TFN_NOTIFY_WAKE | TFN_NOTIFY_SOUND | (c->urgent ? 0 : TFN_NOTIFY_CALM));
 }
 
 #define REFUSED                                                                                                        \
@@ -75,22 +79,45 @@ static void ask(uint32_t id, const mcp_call_t *c)
         answer(id, c, "Other questions wait for the user already. Try again later.", true);
         return;
     }
-    if (!alert(c, TFN_NOTIFY_OPEN)) {
+    const uint32_t notice = alert(c, TFN_NOTIFY_OPEN);
+    if (!notice) {
         answer(id, c, REFUSED, true);
         return;
     }
     q->id = id;
+    q->notice = notice;
     q->from = now_ms();
     q->until = q->from + c->secs * 1000LL;
     q->c = *c;
+    q->why[0] = 0;
     if (!tfn_web_hold(id, (uint32_t)c->secs * 1000)) {
+        tfn_notify_end(notice, 0);
         return;
     }
-    log_add(id, LOG_WAITS, c);
+    log_add(id, LOG_WAITS, c, notice);
     box_set(&q->state, Q_OPEN);  // (last: the app reads it now)
 }
 
-// a question that waits: a choice is there, its time is over, or its client went away
+// The client does not need the answer any more, for example because the user answered in the chat
+static void cancel(const mcp_call_t *c)
+{
+    for (int i = 0; i < BOX_Q; i++) {
+        box_q_t *q = &s_box->q[i];
+        if (box_get(&q->state) != Q_FREE && !strcmp(q->c.id, c->id)) {
+            ping_fold(c->text[0] ? c->text : "The agent took it back", q->why, sizeof q->why);
+            tfn_web_wake(q->id);  // (held() ends it)
+        }
+    }
+    // (a message: its notice goes, for example "answer in the chat" after the answer)
+    for (int i = 0; i < BOX_LOG; i++) {
+        const box_log_t *l = &s_box->log[i];
+        if (l->kind == LOG_NOTIFY && !strcmp(l->call, c->id)) {
+            tfn_notify_end(l->notice, 0);
+        }
+    }
+}
+
+// a question that waits: a choice is there, its time is over, its client took it back or went away
 static void held(const tfn_web_req_t *r)
 {
     box_q_t *q = NULL;
@@ -100,7 +127,7 @@ static void held(const tfn_web_req_t *r)
         }
     }
     const int pick = q ? box_picked(q) : -1;
-    if (!q || (r->event == TFN_WEB_WAKE && pick < 0)) {
+    if (!q || (r->event == TFN_WEB_WAKE && pick < 0 && !q->why[0])) {
         return;
     }
     char text[PING_OPT + 96];
@@ -108,11 +135,16 @@ static void held(const tfn_web_req_t *r)
     const char *opt = pick >= 0 && pick < q->c.n ? q->c.opt[pick] : NULL;
     if (opt) {
         snprintf(text, sizeof text, "The user chose: %s", opt);
+    } else if (q->why[0]) {
+        snprintf(text, sizeof text, "Cancelled");
     } else {
         snprintf(text, sizeof text, "No answer in %d seconds. The user can be away: this is not a yes and not a no.",
                  q->c.secs);
     }
-    log_end(r->id, opt);
+    if (opt || q->why[0] || r->event == TFN_WEB_GONE) {
+        tfn_notify_end(q->notice, CLOSED_MS);  // (a question with no answer in its time stays in the list)
+    }
+    log_end(r->id, opt ? LOG_ANSWER : LOG_NONE, opt ? opt : q->why);
     if (r->event != TFN_WEB_GONE) {
         answer(r->id, &q->c, text, false);
     }
@@ -133,10 +165,12 @@ static void request(const tfn_web_req_t *r)
                          .method = r->method,
                          .name = r->name};
     int status = 200;
+    uint32_t notice;
     switch (mcp_read(&in, &s_call, &status, s_out, sizeof s_out)) {
     case MCP_NOTIFY:
-        if (alert(&s_call, 0)) {
-            log_add(r->id, LOG_NOTIFY, &s_call);
+        notice = alert(&s_call, 0);
+        if (notice) {
+            log_add(r->id, LOG_NOTIFY, &s_call, notice);
             answer(r->id, &s_call, "The message is on the board of the user.", false);
         } else {
             answer(r->id, &s_call, REFUSED, true);
@@ -144,6 +178,10 @@ static void request(const tfn_web_req_t *r)
         break;
     case MCP_ASK:
         ask(r->id, &s_call);
+        break;
+    case MCP_CANCEL:
+        cancel(&s_call);
+        tfn_web_answer(r->id, status, NULL, NULL);
         break;
     default:
         tfn_web_answer(r->id, status, "application/json", s_out[0] ? s_out : NULL);

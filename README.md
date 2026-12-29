@@ -9,6 +9,9 @@ submodule `apps_gos/`. The apps that come from TFN OS are in `apps/` of the syst
 | [`ping`](ping/README.md) | PING | Your coding agents reach you: they show a short message or ask a question, and you answer on the board (an MCP server) |
 | [`orbradar`](orbradar/README.md) | WIRELESS RADAR | The trackers, the Bluetooth devices and the Wi-Fi networks near you, on a round radar |
 
+[`plugins/ping-questions`](plugins/ping-questions/README.md) runs on your computer: the questions of OpenCode and Claude Code
+show in the chat and on PING at the same time.
+
 ## The app store
 
 The branch `gh-pages` of this repo is the store that the boards of thinG OS read:

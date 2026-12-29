@@ -10,8 +10,10 @@
 #define INFO   "{\"name\":\"ping\",\"title\":\"PING\",\"version\":\"1.0\"}"
 #define GUIDE                                                                                                          \
     "PING is a small device on the desk of the user. Use notify when a long task ends or when something needs a "      \
-    "look, "                                                                                                           \
-    "and ask when you cannot go on without a decision of the user. Do not use it for small steps."
+    "look. "                                                                                                           \
+    "For a question, use the question tool of your client, not ask, when you have one: the user must see each "        \
+    "question "                                                                                                        \
+    "in the chat, and that tool can show it here too. Do not use PING for small steps."
 
 // the errors of JSON-RPC and of MCP
 enum {
@@ -36,16 +38,15 @@ static const char TOOLS[] =
         "\"text\":{\"type\":\"string\",\"maxLength\":200,\"description\":\"The message\"},"
         "\"title\":{\"type\":\"string\",\"maxLength\":40,\"description\":\"What it is about, for example the project. "
         "Default: the name of the agent\"},"
-        "\"urgent\":{\"type\":\"boolean\",\"default\":false,\"description\":\"Also an alert sound, and it does not "
-        "wait "
-        "for the end of DO NOT DISTURB. Only for what cannot wait\"}},"
+        "\"urgent\":{\"type\":\"boolean\",\"default\":false,\"description\":\"It does not wait for the end of "
+        "DO NOT DISTURB. Only for what cannot wait\"}},"
         "\"required\":[\"text\"],\"additionalProperties\":false},"
         "\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},"
         "{\"name\":\"ask\",\"title\":\"Ask the user\","
         "\"description\":\"Shows a question with 2 to 6 options on the device on the desk of the user and waits for "
         "the "
         "choice. Returns the chosen option, or tells that there was no answer in time (the user can be away: then no "
-        "answer is not a yes).\","
+        "answer is not a yes). The chat does not show it: use the question tool of your client when you have one.\","
         "\"inputSchema\":{\"type\":\"object\",\"properties\":{"
         "\"question\":{\"type\":\"string\",\"maxLength\":200,\"description\":\"A short question that makes sense "
         "without the chat\"},"
@@ -57,7 +58,7 @@ static const char TOOLS[] =
         "\"timeout_s\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":3600,\"default\":120,\"description\":\"How "
         "long "
         "to wait for the answer, in seconds\"},"
-        "\"urgent\":{\"type\":\"boolean\",\"default\":false,\"description\":\"Also an alert sound, also in DO "
+        "\"urgent\":{\"type\":\"boolean\",\"default\":false,\"description\":\"With its sound also in DO "
         "NOT DISTURB, and also over a game. Only for what cannot wait\"}},"
         "\"required\":[\"question\"],\"additionalProperties\":false},"
         "\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}}]";
@@ -280,11 +281,21 @@ mcp_do_t mcp_read(const mcp_in_t *in, mcp_call_t *c, int *status, char *buf, int
     if (!tn_js_str(tn_js_key(root, "method"), method, sizeof method)) {
         return error(c, status, 400, &o, E_REQUEST, "No method");
     }
+    const tn_js_t params = tn_js_key(root, "params");
     if (!c->id[0]) {  // (a notification: nothing to answer)
         *status = 202;
-        return MCP_ANSWER;
+        // (only an id that is a text, for example a UUID: a number is a count of each client, and two clients have the
+        // same ones. Such a request still ends when its client closes the connection)
+        const tn_js_t of = tn_js_key(params, "requestId");
+        const int n = tn_js_ok(of) && *of.p == '"' ? (int)(of.e - of.p) : 0;
+        if (strcmp(method, "notifications/cancelled") || n < 3 || n >= PING_ID) {
+            return MCP_ANSWER;
+        }
+        snprintf(c->id, sizeof c->id, "%.*s", n, of.p);
+        arg_text(params, "reason", c->text, sizeof c->text, PING_CHARS);
+        return MCP_CANCEL;
     }
-    const tn_js_t params = tn_js_key(root, "params"), meta = tn_js_key(params, "_meta");
+    const tn_js_t meta = tn_js_key(params, "_meta");
     char version[24] = "", name[32] = "";
     tn_js_str(tn_js_key(meta, META "protocolVersion"), version, sizeof version);
     const bool has_name = tn_js_str(tn_js_key(params, "name"), name, sizeof name);
